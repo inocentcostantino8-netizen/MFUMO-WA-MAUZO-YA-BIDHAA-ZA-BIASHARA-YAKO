@@ -1,8 +1,7 @@
 // =========================================================================
 // SMARTBIZ SYSTEM - CENTRAL DATA SYNCHRONIZATION CONNECTOR (API UTILITIES)
 // =========================================================================
-const API_BASE_URL = "https://onrender.com";
-
+const API_BASE_URL = "https://mfumo-wa-mauzo-ya-bidhaa-za-biashara-yako.onrender.com";
 
 const API = {
     // 1. STANDARD GET METHOD (KUVUTA DATA)
