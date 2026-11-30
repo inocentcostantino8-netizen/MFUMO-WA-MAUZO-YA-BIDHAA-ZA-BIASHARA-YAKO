@@ -1460,26 +1460,33 @@ async function fetchSystemStaffMembers() {
             return;
         }
 
-        staff.forEach(member => {
+            staff.forEach(member => {
+            const isApproved = member.is_approved === 1 || member.id === 1;
             let roleBadgeColor = "background: #cbd5e1; color: #334155;";
             if (member.role_name === "Administrator") roleBadgeColor = "background: #dbeafe; color: #1e40af;";
             if (member.role_name === "Manager") roleBadgeColor = "background: #fef3c7; color: #92400e;";
             if (member.role_name === "Cashier") roleBadgeColor = "background: #d1fae5; color: #065f46;";
 
             tableBody.innerHTML += `
-                <tr>
+                <tr style="${!isApproved ? 'background:#fffbeb;' : ''}">
                     <td>#${member.id}</td>
                     <td><strong>${member.username}</strong></td>
                     <td><code>${member.email}</code></td>
                     <td><span class="status-badge" style="${roleBadgeColor} font-weight:700;">${member.role_name}</span></td>
-                    <td><span class="status-badge success">Active</span></td>
-                    <td style="display:flex; gap:6px;">
+                    <td>
+                        ${isApproved 
+                            ? '<span class="status-badge success">Active</span>' 
+                            : '<span class="status-badge pending" style="background:#fef3c7; color:#b45309;">⏳ Inasubiri Idhini</span>'}
+                    </td>
+                    <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                        ${!isApproved ? `<button onclick="approveStaffAction(${member.id}, '${member.username}')" style="background:#10b981; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.75rem; font-weight:700;">✅ Kubali</button>` : ''}
                         <button onclick="editStaffDialog(${member.id}, '${member.username}', '${member.email}', ${member.role_id || 3})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.75rem; font-weight:600;">✏️ Edit</button>
                         <button onclick="deleteStaffAction(${member.id}, '${member.username}')" style="background:#ef4444; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.75rem; font-weight:600;">🗑️ Futa</button>
                     </td>
                 </tr>
             `;
         });
+
 
     } catch (error) {
         console.error("Staff Fetch Error:", error);
@@ -1918,3 +1925,14 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 });
+
+async function approveStaffAction(userId, username) {
+    if (!confirm(`Je, unataka kuidhinisha akaunti ya [${username}] ianze kutumia mfumo wa SmartBiz?`)) return;
+    try {
+        await API.patch(`/auth/staff/${userId}/approve`, {});
+        alert(`✅ Akaunti ya '${username}' imeidhinishwa rasmi!`);
+        await fetchSystemStaffMembers();
+    } catch (error) {
+        alert(`❌ Hitilafu: ${error.message}`);
+    }
+}
