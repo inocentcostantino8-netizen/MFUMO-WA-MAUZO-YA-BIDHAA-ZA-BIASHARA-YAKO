@@ -173,7 +173,39 @@
                 </div>
             </div>
         </div>
+        
     </section>
+        <!-- ORODHA YA BIDHAA ZILIZOPO (POP-UP GALLERY) -->
+    <section class="section" id="bidhaa">
+        <div class="section-title">
+            <h2>Bidhaa Zilizopo Ghalani</h2>
+            <p>Bonyeza picha ya bidhaa kuiona kwa ukubwa zaidi</p>
+        </div>
+        <div class="grid-3">
+            <div class="card-box" onclick="openImagePopup('assets/images/SKU-AZAM-01.jpg', 'Ngano ya Azam 1kg - TSH 2,200')">
+                <img src="assets/images/SKU-AZAM-01.jpg" onerror="this.src='assets/images/login-bg.jpg'" alt="Ngano ya Azam">
+                <div class="card-body">
+                    <h3>🌾 Ngano ya Azam 1kg</h3>
+                    <p>Unga bora wa ngano kwa matumizi ya nyumbani na biashara.</p>
+                </div>
+            </div>
+            <div class="card-box" onclick="openImagePopup('assets/images/SKU-SAFI-02.jpg', 'Mafuta ya Safi 1L - TSH 4,500')">
+                <img src="assets/images/SKU-SAFI-02.jpg" onerror="this.src='assets/images/login-bg.jpg'" alt="Mafuta Safi">
+                <div class="card-body">
+                    <h3>🌻 Mafuta ya Safi 1L</h3>
+                    <p>Mafuta safi ya kupikia yaliyosindikwa kwa ubora wa juu.</p>
+                </div>
+            </div>
+            <div class="card-box" onclick="openImagePopup('assets/images/SKU-KILO-03.jpg', 'Sukari ya Kilombero 1kg - TSH 3,000')">
+                <img src="assets/images/SKU-KILO-03.jpg" onerror="this.src='assets/images/login-bg.jpg'" alt="Sukari Kilombero">
+                <div class="card-body">
+                    <h3>🍬 Sukari ya Kilombero 1kg</h3>
+                    <p>Sukari safi ya miwa inayopatikana muda wote ghalani.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+                
 
     <!-- POP-UP MODAL YA KUKUZA PICHA -->
     <div class="modal-backdrop" id="imageModal" onclick="closeModals(event)">
@@ -189,27 +221,34 @@
         <div class="modal-box" onclick="event.stopPropagation()">
             <button type="button" class="close-btn" onclick="closeAllModals()">✕</button>
             
-            <div class="auth-tabs">
-                <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Ingia (Login)</button>
-                <button type="button" class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Jisajili (Signup)</button>
+                        <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Ingia</button>
+                <button type="button" class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Jisajili</button>
+                <button type="button" class="auth-tab" id="tabReset" onclick="switchAuthTab('reset')">Sahau Nenosiri</button>
             </div>
 
             <div id="authAlert" class="alert-msg"></div>
 
-            <!-- FOMU YA LOGIN -->
+            <!-- 1. FOMU YA LOGIN -->
             <form id="landingLoginForm" onsubmit="handleLandingLogin(event)">
                 <div class="form-group">
                     <label>Barua Pepe au Jina la Mtumiaji</label>
-                    <input type="text" id="loginEmail" required placeholder="Mfano: inocentcostantino8@gmail.com">
+                    <input type="text" id="loginEmail" required placeholder="inocentcostantino8@gmail.com">
                 </div>
                 <div class="form-group">
                     <label>Nenosiri (Password)</label>
-                    <input type="password" id="loginPassword" required placeholder="••••••••">
+                    <div style="position: relative;">
+                        <input type="password" id="loginPassword" required placeholder="••••••••" style="padding-right: 42px;">
+                        <button type="button" onclick="togglePass('loginPassword', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:#94a3b8; cursor:pointer; font-size:1.1rem;">👁️</button>
+                    </div>
                 </div>
                 <button type="submit" id="btnLandingLogin" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">🔐 Ingia Mfumoni</button>
+                <p style="text-align: right; margin-top: 0.7rem;">
+                    <a href="#" onclick="switchAuthTab('reset'); return false;" style="color: #5eead4; font-size: 0.85rem; text-decoration: none;">Umesahau nenosiri? Badili hapa</a>
+                </p>
             </form>
 
-            <!-- FOMU YA SIGNUP -->
+            <!-- 2. FOMU YA SIGNUP -->
             <form id="landingSignupForm" onsubmit="handleLandingSignup(event)" style="display: none;">
                 <div class="form-group">
                     <label>Jina la Mtumiaji (Username)</label>
@@ -221,17 +260,37 @@
                 </div>
                 <div class="form-group">
                     <label>Tengeneza Nenosiri (Angalau herufi 6)</label>
-                    <input type="password" id="signupPassword" required minlength="6" placeholder="••••••••">
+                    <div style="position: relative;">
+                        <input type="password" id="signupPassword" required minlength="6" placeholder="••••••••" style="padding-right: 42px;">
+                        <button type="button" onclick="togglePass('signupPassword', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:#94a3b8; cursor:pointer; font-size:1.1rem;">👁️</button>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label>Thibitisha Nenosiri</label>
-                    <input type="password" id="signupConfirm" required minlength="6" placeholder="••••••••">
+                    <div style="position: relative;">
+                        <input type="password" id="signupConfirm" required minlength="6" placeholder="••••••••" style="padding-right: 42px;">
+                        <button type="button" onclick="togglePass('signupConfirm', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:#94a3b8; cursor:pointer; font-size:1.1rem;">👁️</button>
+                    </div>
                 </div>
                 <button type="submit" id="btnLandingSignup" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">📝 Tuma Maombi ya Usajili</button>
-                <p style="font-size: 0.78rem; color: #94a3b8; margin-top: 0.8rem; text-align: center;">
-                    ⚠️ Akaunti mpya lazima iidhinishwe na <strong>Administrator</strong> kabla ya kuruhusiwa kuingia.
-                </p>
             </form>
+
+            <!-- 3. FOMU YA KUBADILI NENOSIRI (FORGOT PASSWORD + BCRYPT) -->
+            <form id="landingResetForm" onsubmit="handleLandingReset(event)" style="display: none;">
+                <div class="form-group">
+                    <label>Barua Pepe Iliyosajiliwa (Email)</label>
+                    <input type="email" id="resetEmail" required placeholder="Weka barua pepe yako">
+                </div>
+                <div class="form-group">
+                    <label>Nenosiri Jipya (Angalau herufi 6)</label>
+                    <div style="position: relative;">
+                        <input type="password" id="resetNewPassword" required minlength="6" placeholder="••••••••" style="padding-right: 42px;">
+                        <button type="button" onclick="togglePass('resetNewPassword', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:#94a3b8; cursor:pointer; font-size:1.1rem;">👁️</button>
+                    </div>
+                </div>
+                <button type="submit" id="btnLandingReset" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">🔄 Hifadhi Nenosiri Jipya</button>
+            </form>
+
         </div>
     </div>
 
@@ -263,19 +322,48 @@
             }
         }
 
+                function togglePass(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                btn.innerText = "🙈";
+            } else {
+                input.type = "password";
+                btn.innerText = "👁️";
+            }
+        }
+
         function switchAuthTab(mode) {
             const alertBox = document.getElementById('authAlert');
             alertBox.style.display = 'none';
-            if (mode === 'login') {
-                document.getElementById('tabLogin').classList.add('active');
-                document.getElementById('tabSignup').classList.remove('active');
-                document.getElementById('landingLoginForm').style.display = 'block';
-                document.getElementById('landingSignupForm').style.display = 'none';
-            } else {
-                document.getElementById('tabSignup').classList.add('active');
-                document.getElementById('tabLogin').classList.remove('active');
-                document.getElementById('landingSignupForm').style.display = 'block';
-                document.getElementById('landingLoginForm').style.display = 'none';
+            document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+            document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
+            document.getElementById('tabReset').classList.toggle('active', mode === 'reset');
+
+            document.getElementById('landingLoginForm').style.display = mode === 'login' ? 'block' : 'none';
+            document.getElementById('landingSignupForm').style.display = mode === 'signup' ? 'block' : 'none';
+            document.getElementById('landingResetForm').style.display = mode === 'reset' ? 'block' : 'none';
+        }
+
+        async function handleLandingReset(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnLandingReset');
+            btn.disabled = true;
+            btn.innerText = "⏳ Inasasisha nenosiri...";
+
+            try {
+                const payload = {
+                    email: document.getElementById('resetEmail').value.trim(),
+                    new_password: document.getElementById('resetNewPassword').value
+                };
+                const res = await API.patch("/auth/reset-password", payload);
+                showAlert("✅ " + res.message + " Sasa unaweza kuingia.", true);
+                document.getElementById('landingResetForm').reset();
+            } catch (err) {
+                showAlert("❌ " + err.message, false);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "🔄 Hifadhi Nenosiri Jipya";
             }
         }
 
