@@ -24,7 +24,8 @@ def get_advanced_dashboard_analytics():
     """Inavuta takwimu zote za duka kutoka MySQL na kuzigeuza kuwa Dictionary sahihi."""
     conn = get_db_connection()
     # LAZIMA: Tunaiambia MySQL itengeneze Dictionary ili kuondoa kosa la tuple indices
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(dictionary=True, buffered=True)
+
     try:
         # A. Hesabu za Mauzo ya Leo
         cursor.execute("SELECT COALESCE(SUM(final_amount), 0.0) as sales_today FROM sales;")
