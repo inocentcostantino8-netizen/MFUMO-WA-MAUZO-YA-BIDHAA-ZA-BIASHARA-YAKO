@@ -1,5 +1,6 @@
 import os
 import mysql.connector
+from mysql.connector import pooling
 from fastapi import HTTPException
 
 # =========================================================================
@@ -11,23 +12,33 @@ DB_PASSWORD = os.getenv("DB_PASSWORD", "Qwerty@019")
 DB_PORT = int(os.getenv("DB_PORT", 3306))
 DB_NAME = os.getenv("DB_NAME", "smartbiz_db")
 
-def get_db_connection():
-    """Tengeneza daraja thabiti na MySQL linalokwenda moja kwa moja kwenye database yetu."""
-    try:
-        connection = mysql.connector.connect(
+db_pool = None
+
+def _init_pool():
+    global db_pool
+    if db_pool is None:
+        db_pool = pooling.MySQLConnectionPool(
+            pool_name="smartbiz_pool",
+            pool_size=5,
+            pool_reset_session=True,
             host=DB_HOST,
             user=DB_USER,
             password=DB_PASSWORD,
             port=DB_PORT,
             database=DB_NAME
         )
-        return connection
+
+def get_db_connection():
+    """Inachukua connection iliyo tayari kutoka kwenye Pool kwa kasi kubwa."""
+    try:
+        _init_pool()
+        return db_pool.get_connection()
     except Exception as e:
+        # Fallback: Kama database bado haijaumbwa kwenye startup ya kwanza
         try:
-            connection = mysql.connector.connect(
+            return mysql.connector.connect(
                 host=DB_HOST, user=DB_USER, password=DB_PASSWORD, port=DB_PORT
             )
-            return connection
         except Exception:
             print("❌ [DATABASE ERROR]: Imeshindikana kuunganisha na MySQL Server:", e)
             raise e
