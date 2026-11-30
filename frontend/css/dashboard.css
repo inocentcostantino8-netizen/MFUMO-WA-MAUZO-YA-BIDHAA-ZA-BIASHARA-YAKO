@@ -945,3 +945,73 @@ body {
         font-size: 1.15rem !important;
     }
 }
+
+    /* MPANGILIO SAFI WA NAVBAR JUU KWENYE SIMU */
+    .top-navbar {
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        flex-wrap: nowrap !important;
+        gap: 8px !important;
+        padding: 0.65rem 0.85rem !important;
+    }
+
+    .page-title {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .page-title h1 {
+        font-size: 1rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .page-title p {
+        font-size: 0.72rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .user-profile-section {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 8px !important;
+        flex-shrink: 0;
+        margin-left: auto;
+    }
+
+    .user-info {
+        max-width: 95px;
+        text-align: right;
+        overflow: hidden;
+    }
+
+    .user-info .user-name {
+        display: block;
+        font-size: 0.78rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis; /* Inafupisha jina refu kuwa INOCENTCO... */
+    }
+
+    .user-info .user-role {
+        display: block;
+        font-size: 0.68rem !important;
+    }
+
+    .user-avatar {
+        width: 32px !important;
+        height: 32px !important;
+        flex-shrink: 0;
+    }
+
+    .notification-dropdown {
+        right: -40px !important;
+        width: 280px !important;
+        max-width: 90vw !important;
+    }
