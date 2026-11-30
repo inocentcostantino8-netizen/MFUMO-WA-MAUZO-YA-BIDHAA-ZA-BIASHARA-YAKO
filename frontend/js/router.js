@@ -49,7 +49,8 @@ const VIEWS = {
                     <div class="card-details">
                         <span class="card-title">Hali ya Mfumo</span>
                         <h2 class="card-value" style="font-size: 1.3rem; color: #0d9488;">Salama</h2>
-                        <span class="card-trend up"><span class="trend-icon">●</span> SQLite Active</span>
+                        <span class="card-trend up"><span class="trend-icon">●</span> MySQL Cloud Active</span>
+
                     </div>
                     <div class="card-icon bg-purple-light">🛡️</div>
                 </div>
