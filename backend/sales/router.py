@@ -74,7 +74,8 @@ def get_advanced_dashboard_analytics():
 def process_pos_checkout_transaction(payload: SaleCreateSchema):
     """Inapokea mauzo kutoka POS, inapunguza stoki MySQL, na kuhifadhi risiti."""
     conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(dictionary=True, buffered=True)
+
     try:
         # A. Piga hesabu ya jumla ya muamala kwanza
         subtotal = sum(item.quantity * item.price for item in payload.items)
@@ -125,7 +126,8 @@ def process_pos_checkout_transaction(payload: SaleCreateSchema):
 def close_shop_and_trigger_email_report(username: str, background_tasks: BackgroundTasks):
     """Inakagua email ya Admin aliyebofya kitufe kwenye MySQL, na kumtumia ripoti."""
     conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(dictionary=True, buffered=True)
+
     try:
         cursor.execute("SELECT email FROM users WHERE username = %s;", (username,))
         user_record = cursor.fetchone()
