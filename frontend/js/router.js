@@ -1085,11 +1085,17 @@ async function fetchInventoryProducts(searchQuery = "") {
                             ${isLow ? 'Stoki Chini' : 'Salama'}
                         </span>
                     </td>
-                    <td>
-                        <button onclick="quickAddStockDialog(${prod.id}, '${prod.name}')" style="background:#0d9488; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:0.75rem; font-weight:700;">
-                            📥 Ongeza Stoki
-                        </button>
-                    </td>
+                     <td style="display:flex; gap:5px; flex-wrap:wrap;">
+                     <button onclick="quickAddStockDialog(${prod.id}, '${prod.name}')" style="background:#0d9488; color:#fff; border:none; padding:5px 8px; border-radius:4px; cursor:pointer; font-size:0.75rem; font-weight:700;" title="Ongeza Stoki">
+                         📥 +Stoki
+                     </button>
+                     <button onclick="editProductDialog(${prod.id}, '${prod.name}', '${prod.sku}', ${prod.buying_price}, ${prod.selling_price}, ${prod.stock_quantity}, ${prod.low_stock_threshold || 10})" style="background:#0284c7; color:#fff; border:none; padding:5px 8px; border-radius:4px; cursor:pointer; font-size:0.75rem; font-weight:700;" title="Hariri Bidhaa">
+                         ✏️ Edit
+                     </button>
+                     <button onclick="deleteProductAction(${prod.id}, '${prod.name}')" style="background:#ef4444; color:#fff; border:none; padding:5px 8px; border-radius:4px; cursor:pointer; font-size:0.75rem; font-weight:700;" title="Futa Bidhaa">
+                         🗑️ Futa
+                     </button>
+                 </td>
                 </tr>
             `;
         });
@@ -1935,5 +1941,62 @@ async function approveStaffAction(userId, username) {
         await fetchSystemStaffMembers();
     } catch (error) {
         alert(`❌ Hitilafu: ${error.message}`);
+    }
+}
+// =========================================================================
+// [INVENTORY CRUD]: KUHARIRI NA KUFUTA BIDHAA BILA KUATHIRI POS
+// =========================================================================
+async function editProductDialog(id, currentName, currentSku, currentBuy, currentSell, currentStock, currentThreshold) {
+    const name = prompt("Hariri Jina la Bidhaa:", currentName);
+    if (name === null || !name.trim()) return;
+
+    const sku = prompt("Hariri Nambari ya SKU:", currentSku);
+    if (sku === null || !sku.trim()) return;
+
+    const buyStr = prompt("Hariri Bei ya Kununua (TSH):", currentBuy);
+    if (buyStr === null) return;
+    const buying_price = parseFloat(buyStr);
+
+    const sellStr = prompt("Hariri Bei ya Kuuza (TSH):", currentSell);
+    if (sellStr === null) return;
+    const selling_price = parseFloat(sellStr);
+
+    const stockStr = prompt("Hariri Idadi ya Stoki:", currentStock);
+    if (stockStr === null) return;
+    const stock_quantity = parseInt(stockStr);
+
+    if (isNaN(buying_price) || isNaN(selling_price) || isNaN(stock_quantity) || buying_price < 0 || selling_price < 0 || stock_quantity < 0) {
+        alert("❌ Tafadhali ingiza namba sahihi kwa bei na stoki!");
+        return;
+    }
+
+    try {
+        const payload = {
+            name: name.trim(),
+            sku: sku.trim(),
+            buying_price,
+            selling_price,
+            stock_quantity,
+            low_stock_threshold: currentThreshold
+        };
+        const res = await API.put(`/products/${id}`, payload);
+        alert(`✅ ${res.message}`);
+        await fetchInventoryProducts();
+        if (typeof fetchAutomatedPurchaseOrders === "function") await fetchAutomatedPurchaseOrders();
+    } catch (error) {
+        alert(`❌ Hitilafu ya kuhariri bidhaa:\n${error.message}`);
+    }
+}
+
+async function deleteProductAction(id, productName) {
+    if (!confirm(`Je, una uhakika unataka kufuta bidhaa [${productName}] ghalani?\n(Kumbuka: Risiti za mauzo ya zamani zitabaki salama).`)) return;
+
+    try {
+        const res = await API.delete(`/products/${id}`);
+        alert(`🗑️ ${res.message}`);
+        await fetchInventoryProducts();
+        if (typeof fetchAutomatedPurchaseOrders === "function") await fetchAutomatedPurchaseOrders();
+    } catch (error) {
+        alert(`❌ Hitilafu ya kufuta bidhaa:\n${error.message}`);
     }
 }
