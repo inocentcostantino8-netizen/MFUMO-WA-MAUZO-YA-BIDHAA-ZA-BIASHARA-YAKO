@@ -1,19 +1,36 @@
 // =========================================================================
-// SMARTBIZ SYSTEM - CENTRAL DATA SYNCHRONIZATION CONNECTOR (API UTILITIES)
+// SMARTBIZ SYSTEM - HIGH-SPEED CACHED API CONNECTOR
 // =========================================================================
-const API_BASE_URL = "https://mfumo-wa-mauzo-ya-bidhaa-za-biashara-yako.onrender.com";
+const API_BASE_URL = "https://onrender.com";
+
+// Hifadhi ya muda mfupi ya kasi (In-memory cache)
+const SMARTBIZ_CACHE = new Map();
+const CACHE_TTL_MS = 120000; // Sekunde 120 (Dakika 2)
+
+function clearSmartbizCache() {
+    SMARTBIZ_CACHE.clear();
+}
 
 const API = {
-    // 1. STANDARD GET METHOD (KUVUTA DATA)
-    async get(endpoint) {
+    // 1. FAST GET METHOD WITH INSTANT CACHE
+    async get(endpoint, forceRefresh = false) {
         const token = localStorage.getItem("smartbiz_token") || sessionStorage.getItem("smartbiz_token");
         const headers = { "Accept": "application/json" };
         if (token) headers["Authorization"] = `Bearer ${token}`;
+
+        // Kama data ipo kwenye cache na haijazeeka, irudishe PAPO HAPO!
+        const cached = SMARTBIZ_CACHE.get(endpoint);
+        if (!forceRefresh && cached && (Date.now() - cached.timestamp < CACHE_TTL_MS)) {
+            return cached.data;
+        }
 
         try {
             const response = await fetch(`${API_BASE_URL}${endpoint}`, { method: "GET", headers: headers });
             const result = await response.json();
             if (!response.ok) throw new Error(result.detail || "Imeshindikana kuvuta data kutoka database.");
+            
+            // Hifadhi kwenye cache kwa matumizi ya haraka baadaye
+            SMARTBIZ_CACHE.set(endpoint, { data: result, timestamp: Date.now() });
             return result;
         } catch (error) {
             console.error(`GET Failure [${endpoint}]:`, error);
@@ -21,23 +38,22 @@ const API = {
         }
     },
 
-    // 2. STANDARD POST METHOD (KUHIFADHI DATA NA KULOGIN)
+    // 2. STANDARD POST METHOD (INASAFISHA CACHE KIOTOMATIKI)
     async post(endpoint, data, isOAuthForm = false) {
         const token = localStorage.getItem("smartbiz_token") || sessionStorage.getItem("smartbiz_token");
         const headers = {};
         if (!isOAuthForm) headers["Content-Type"] = "application/json";
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
-        const options = {
-            method: "POST",
-            headers: headers,
-            body: isOAuthForm ? data : JSON.stringify(data)
-        };
-
         try {
-            const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                method: "POST",
+                headers: headers,
+                body: isOAuthForm ? data : JSON.stringify(data)
+            });
             const result = await response.json();
             if (!response.ok) throw new Error(result.detail || "Imeshindikana kuhifadhi data.");
+            clearSmartbizCache();
             return result;
         } catch (error) {
             console.error(`POST Failure [${endpoint}]:`, error);
@@ -45,22 +61,21 @@ const API = {
         }
     },
 
-    // 3. STANDARD PATCH METHOD (KUSASISHA DATA VIPANDE VIPANDE)
+    // 3. STANDARD PATCH METHOD
     async patch(endpoint, data) {
         const token = localStorage.getItem("smartbiz_token") || sessionStorage.getItem("smartbiz_token");
         const headers = { "Content-Type": "application/json" };
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
-        const options = {
-            method: "PATCH",
-            headers: headers,
-            body: JSON.stringify(data)
-        };
-
         try {
-            const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                method: "PATCH",
+                headers: headers,
+                body: JSON.stringify(data)
+            });
             const result = await response.json();
             if (!response.ok) throw new Error(result.detail || "Imeshindikana kusasisha data.");
+            clearSmartbizCache();
             return result;
         } catch (error) {
             console.error(`PATCH Failure [${endpoint}]:`, error);
@@ -68,22 +83,21 @@ const API = {
         }
     },
 
-    // 4. STANDARD PUT METHOD (KUHARIRI NA KUBADILISHA TAARIFA ZOTE - REKEBISHO)
+    // 4. STANDARD PUT METHOD
     async put(endpoint, data) {
         const token = localStorage.getItem("smartbiz_token") || sessionStorage.getItem("smartbiz_token");
         const headers = { "Content-Type": "application/json" };
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
-        const options = {
-            method: 'PUT',
-            headers: headers,
-            body: JSON.stringify(data)
-        };
-
         try {
-            const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                method: "PUT",
+                headers: headers,
+                body: JSON.stringify(data)
+            });
             const result = await response.json();
             if (!response.ok) throw new Error(result.detail || "Imeshindikana kuhariri taarifa hizi.");
+            clearSmartbizCache();
             return result;
         } catch (error) {
             console.error(`PUT Failure [${endpoint}]:`, error);
@@ -91,20 +105,21 @@ const API = {
         }
     },
 
-    // 5. STANDARD DELETE METHOD (KUFUTA MIAMALA NA AKAUNTI)
+    // 5. STANDARD DELETE METHOD
     async delete(endpoint) {
         const token = localStorage.getItem("smartbiz_token") || sessionStorage.getItem("smartbiz_token");
         const headers = { "Accept": "application/json" };
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
         try {
-            const response = await fetch(`${API_BASE_URL}${endpoint}`, { method: 'DELETE', headers: headers });
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, { method: "DELETE", headers: headers });
             const result = await response.json();
             if (!response.ok) throw new Error(result.detail || "Imeshindikana kufuta muamala huu.");
+            clearSmartbizCache();
             return result;
         } catch (error) {
             console.error(`DELETE Failure [${endpoint}]:`, error);
             throw error;
         }
     }
-}; // <-- Mabano haya yanatakiwa kufunga kitu kizima cha API hapa mwishoni!
+};
