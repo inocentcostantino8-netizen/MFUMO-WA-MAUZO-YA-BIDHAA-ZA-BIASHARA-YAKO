@@ -1889,3 +1889,32 @@ async function syncNavbarLiveState() {
 document.addEventListener("DOMContentLoaded", () => {
     syncNavbarLiveState();
 });
+
+// =========================================================================
+// [MOBILE SIDEBAR DRAWER]: KUFUNGUA NA KUFUNGA MENYU KWENYE SIMU
+// =========================================================================
+document.addEventListener("DOMContentLoaded", () => {
+    const menuBtn = document.getElementById("mobileMenuBtn");
+    const sidebar = document.getElementById("mainSidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+
+    function closeMobileSidebar() {
+        if (sidebar) sidebar.classList.remove("open");
+        if (overlay) overlay.classList.remove("active");
+    }
+
+    if (menuBtn && sidebar && overlay) {
+        menuBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            sidebar.classList.toggle("open");
+            overlay.classList.toggle("active");
+        });
+
+        overlay.addEventListener("click", closeMobileSidebar);
+
+        // Funga menyu kiotomatiki mtumiaji akichagua ukurasa wowote kwenye simu
+        document.querySelectorAll(".sidebar-menu .menu-item").forEach(link => {
+            link.addEventListener("click", closeMobileSidebar);
+        });
+    }
+});
