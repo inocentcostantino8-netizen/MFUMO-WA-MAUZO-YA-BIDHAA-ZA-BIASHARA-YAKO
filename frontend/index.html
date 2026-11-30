@@ -9,84 +9,76 @@
         :root {
             --primary: #0d9488;
             --primary-dark: #0f766e;
-            --accent: #f97316;
             --bg-dark: #0f172a;
-            --card-bg: rgba(30, 41, 59, 0.75);
+            --card-bg: #1e293b;
             --text-light: #f8fafc;
             --text-muted: #94a3b8;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body { background: radial-gradient(circle at top right, #134e4a, #0f172a 55%); color: var(--text-light); min-height: 100vh; overflow-x: hidden; }
+        body { background: linear-gradient(160deg, #134e4a 0%, #0f172a 45%, #090d16 100%); color: var(--text-light); min-height: 100vh; overflow-x: hidden; }
         
-        /* NAVBAR */
-        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 6%; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,0.08); }
-        .logo { font-size: 1.6rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        /* NAVBAR - IMARA BILA KUTETEMEKA */
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 6%; background: #0f172a; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .logo { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
         .logo span { background: var(--primary); color: #fff; font-size: 0.75rem; padding: 3px 8px; border-radius: 6px; }
-        .nav-links { display: flex; gap: 1.5rem; align-items: center; }
-        .nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 500; transition: 0.2s; }
+        .nav-links { display: flex; gap: 1rem; align-items: center; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 500; }
         .nav-links a:hover { color: #fff; }
-        .btn { padding: 0.65rem 1.3rem; border-radius: 8px; font-weight: 700; cursor: pointer; border: none; transition: 0.25s; font-size: 0.95rem; }
+        .btn { padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 700; cursor: pointer; border: none; font-size: 0.92rem; transition: background 0.2s ease; }
         .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: #fff; }
         .btn-outline:hover { background: var(--primary); }
-        .btn-primary { background: linear-gradient(135deg, #0d9488, #14b8a6); color: #fff; box-shadow: 0 4px 15px rgba(13, 148, 136, 0.4); }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(13, 148, 136, 0.6); }
+        .btn-primary { background: #0d9488; color: #fff; }
+        .btn-primary:hover { background: #0f766e; }
 
         /* HERO */
-        .hero { padding: 4.5rem 6% 3rem; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 3rem; align-items: center; }
-        .hero-badge { display: inline-block; background: rgba(13, 148, 136, 0.2); border: 1px solid #2dd4bf; color: #5eead4; padding: 6px 14px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; margin-bottom: 1.2rem; }
-        .hero h1 { font-size: 3rem; line-height: 1.15; margin-bottom: 1.2rem; font-weight: 800; }
+        .hero { padding: 3.5rem 6% 2.5rem; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 2.5rem; align-items: center; }
+        .hero-badge { display: inline-block; background: rgba(13, 148, 136, 0.2); border: 1px solid #2dd4bf; color: #5eead4; padding: 6px 14px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem; }
+        .hero h1 { font-size: 2.7rem; line-height: 1.18; margin-bottom: 1rem; font-weight: 800; }
         .hero h1 span { color: #2dd4bf; }
-        .hero p { color: var(--text-muted); font-size: 1.1rem; line-height: 1.6; margin-bottom: 2rem; }
+        .hero p { color: var(--text-muted); font-size: 1.05rem; line-height: 1.6; margin-bottom: 1.8rem; }
         .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
-        .hero-card { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 1.2rem; box-shadow: 0 25px 50px rgba(0,0,0,0.4); cursor: pointer; transition: 0.3s; position: relative; }
-        .hero-card:hover { transform: scale(1.02); border-color: #2dd4bf; }
-        .hero-card img { width: 100%; border-radius: 10px; display: block; object-fit: cover; max-height: 320px; }
-        .zoom-hint { position: absolute; bottom: 22px; right: 22px; background: rgba(15,23,42,0.85); color: #5eead4; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; }
+        .hero-card { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 1rem; cursor: pointer; position: relative; }
+        .hero-card img { width: 100%; border-radius: 10px; display: block; object-fit: cover; max-height: 310px; }
+        .zoom-hint { position: absolute; bottom: 20px; right: 20px; background: rgba(15,23,42,0.9); color: #5eead4; padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
 
-        /* FEATURES & GALLERY */
-        .section { padding: 3.5rem 6%; }
-        .section-title { text-align: center; margin-bottom: 2.5rem; }
-        .section-title h2 { font-size: 2.1rem; margin-bottom: 0.5rem; }
+        /* VIPENGELE NA GALARI YENYE PICHA */
+        .section { padding: 3rem 6%; }
+        .section-title { text-align: center; margin-bottom: 2rem; }
+        .section-title h2 { font-size: 1.9rem; margin-bottom: 0.4rem; }
         .section-title p { color: var(--text-muted); }
         .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
-        .feature-box { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.08); padding: 1.8rem; border-radius: 14px; transition: 0.3s; }
-        .feature-box:hover { transform: translateY(-5px); border-color: var(--primary); }
-        .feature-icon { font-size: 2rem; margin-bottom: 0.8rem; }
-        .feature-box h3 { margin-bottom: 0.5rem; color: #fff; }
-        .feature-box p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
+        
+        .card-box { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; overflow: hidden; cursor: pointer; transition: border-color 0.2s ease; }
+        .card-box:hover { border-color: #2dd4bf; }
+        .card-box img { width: 100%; height: 190px; object-fit: cover; display: block; background: #0f172a; }
+        .card-body { padding: 1.3rem; }
+        .card-body h3 { color: #fff; margin-bottom: 0.45rem; font-size: 1.1rem; }
+        .card-body p { color: var(--text-muted); font-size: 0.92rem; line-height: 1.5; }
 
-        /* GALLERY CARDS (CLICK TO POPUP) */
-        .gallery-card { background: var(--card-bg); border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: 0.3s; }
-        .gallery-card:hover { transform: translateY(-5px); border-color: #2dd4bf; }
-        .gallery-card img { width: 100%; height: 200px; object-fit: cover; display: block; }
-        .gallery-info { padding: 1.2rem; }
-        .gallery-info h4 { color: #fff; margin-bottom: 0.3rem; }
-        .gallery-info p { color: var(--text-muted); font-size: 0.88rem; }
-
-        /* MODALS (IMAGE LIGHTBOX & AUTH MODAL) */
-        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(8px); z-index: 999; justify-content: center; align-items: center; padding: 1rem; }
+        /* MODALS - BILA BLUR WALA ANIMATION INAYOTETEMESHA */
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); z-index: 9999; justify-content: center; align-items: center; padding: 1rem; overflow-y: auto; }
         .modal-backdrop.active { display: flex; }
-        .modal-box { background: #1e293b; border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; width: 100%; max-width: 440px; padding: 2rem; position: relative; animation: popIn 0.25s ease; }
-        .lightbox-box { max-width: 820px; padding: 1rem; text-align: center; }
-        .lightbox-box img { width: 100%; max-height: 72vh; object-fit: contain; border-radius: 10px; }
-        .close-btn { position: absolute; top: 14px; right: 16px; background: rgba(255,255,255,0.1); border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; }
-        @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-box { background: #1e293b; border: 1px solid #334155; border-radius: 14px; width: 100%; max-width: 420px; padding: 1.8rem; position: relative; box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+        .lightbox-box { max-width: 800px; padding: 1rem; text-align: center; }
+        .lightbox-box img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 10px; }
+        .close-btn { position: absolute; top: 12px; right: 14px; background: #334155; border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; cursor: pointer; }
+        .close-btn:hover { background: #ef4444; }
 
-        /* AUTH TABS */
-        .auth-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; background: #0f172a; padding: 5px; border-radius: 10px; }
+        /* AUTH TABS & FORMS */
+        .auth-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.4rem; background: #0f172a; padding: 5px; border-radius: 10px; }
         .auth-tab { flex: 1; padding: 0.6rem; border: none; background: transparent; color: var(--text-muted); font-weight: 700; border-radius: 8px; cursor: pointer; }
         .auth-tab.active { background: var(--primary); color: #fff; }
-        .form-group { margin-bottom: 1rem; text-align: left; }
+        .form-group { margin-bottom: 0.95rem; text-align: left; }
         .form-group label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 0.35rem; }
-        .form-group input { width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 0.95rem; }
+        .form-group input { width: 100%; padding: 0.72rem; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 0.95rem; }
         .form-group input:focus { outline: none; border-color: #2dd4bf; }
         .alert-msg { padding: 0.75rem; border-radius: 8px; font-size: 0.88rem; margin-bottom: 1rem; display: none; }
         .alert-error { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; }
         .alert-success { background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #6ee7b7; }
 
         @media (max-width: 820px) {
-            .hero { grid-template-columns: 1fr; text-align: center; padding-top: 2.5rem; }
-            .hero h1 { font-size: 2.1rem; }
+            .hero { grid-template-columns: 1fr; text-align: center; padding-top: 2rem; }
+            .hero h1 { font-size: 2rem; }
             .hero-actions { justify-content: center; }
             .nav-links a.hide-mobile { display: none; }
         }
@@ -100,8 +92,8 @@
         <div class="nav-links">
             <a href="#vipengele" class="hide-mobile">Vipengele</a>
             <a href="#muonekano" class="hide-mobile">Muonekano</a>
-            <button class="btn btn-outline" onclick="openAuthModal('login')">Ingia (Login)</button>
-            <button class="btn btn-primary" onclick="openAuthModal('signup')">Jisajili (Signup)</button>
+            <button type="button" class="btn btn-outline" onclick="openAuthModal('login')">Ingia</button>
+            <button type="button" class="btn btn-primary" onclick="openAuthModal('signup')">Jisajili</button>
         </div>
     </nav>
 
@@ -112,8 +104,8 @@
             <h1>Simamia Mauzo, Stoki na Faida Yako <span>Mahali Popote</span></h1>
             <p>SmartBiz Pro inakupa uwezo wa kuuza kwa haraka (POS), kufuatilia stoki zinazoisha kiotomatiki, kudhibiti madeni ya wateja, na kupokea ripoti ya funga duka kwenye barua pepe yako kila siku.</p>
             <div class="hero-actions">
-                <button class="btn btn-primary" onclick="openAuthModal('login')">🔐 Ingia Mfumoni Sasa</button>
-                <button class="btn btn-outline" onclick="openAuthModal('signup')">📝 Omba Akaunti Mpya</button>
+                <button type="button" class="btn btn-primary" onclick="openAuthModal('login')">🔐 Ingia Mfumoni</button>
+                <button type="button" class="btn btn-outline" onclick="openAuthModal('signup')">📝 Omba Akaunti Mpya</button>
             </div>
         </div>
 
@@ -123,75 +115,83 @@
         </div>
     </section>
 
-    <!-- VIPENGELE -->
+    <!-- VIPENGELE VYA MFUMO (VYENYE PICHA NA POP-UP) -->
     <section class="section" id="vipengele">
         <div class="section-title">
-            <h2>Kwa Nini Uchague SmartBiz Pro?</h2>
-            <p>Teknolojia ya wingu (Cloud) iliyojengwa kurahisisha uendeshaji wa duka au kampuni yako</p>
+            <h2>Vipengele Vikuu vya SmartBiz Pro</h2>
+            <p>Bonyeza kadi yoyote hapa chini kuona picha yake kwa ukubwa</p>
         </div>
         <div class="grid-3">
-            <div class="feature-box">
-                <div class="feature-icon">🛒</div>
-                <h3>Point of Sale (POS) ya Haraka</h3>
-                <p>Uza bidhaa kwa kubonyeza tu, piga hesabu za punguzo kiotomatiki na toa risiti safi kwa wateja wako.</p>
+            <div class="card-box" onclick="openImagePopup('assets/images/SKU-AZAM-01.jpg', 'Point of Sale (POS) ya Haraka - Uza na Toa Risiti')">
+                <img src="assets/images/SKU-AZAM-01.jpg" onerror="this.src='assets/images/login-bg.jpg'" alt="POS System">
+                <div class="card-body">
+                    <h3>🛒 Point of Sale (POS) ya Haraka</h3>
+                    <p>Uza bidhaa kwa kubonyeza tu, piga hesabu za punguzo kiotomatiki na toa risiti safi kwa wateja wako.</p>
+                </div>
             </div>
-            <div class="feature-box">
-                <div class="feature-icon">📦</div>
-                <h3>Udhibiti wa Stoki & Oda Kiotomatiki</h3>
-                <p>Mfumo unakupa tahadhari bidhaa zikikaribia kuisha na kuandaa oda ya manunuzi (Purchase Order) yenyewe.</p>
+            <div class="card-box" onclick="openImagePopup('assets/images/SKU-SAFI-02.jpg', 'Udhibiti wa Stoki & Oda za Manunuzi Kiotomatiki')">
+                <img src="assets/images/SKU-SAFI-02.jpg" onerror="this.src='assets/images/istockphoto-2243953002-1024x1024.jpg'" alt="Inventory Control">
+                <div class="card-body">
+                    <h3>📦 Udhibiti wa Stoki & Oda Kiotomatiki</h3>
+                    <p>Mfumo unakupa tahadhari bidhaa zikikaribia kuisha na kuandaa oda ya manunuzi (Purchase Order) yenyewe.</p>
+                </div>
             </div>
-            <div class="feature-box">
-                <div class="feature-icon">🛡️</div>
-                <h3>Ulinzi Mkali & Idhini ya Admin</h3>
+            <div class="card-box" onclick="openImagePopup('assets/images/istockphoto-2243953002-1024x1024.jpg', 'Ulinzi Mkali & Idhini ya Administrator')">
+                <img src="assets/images/istockphoto-2243953002-1024x1024.jpg" alt="Security Control">
+                <div class="card-body">
+                    <h3>🛡️ Ulinzi Mkali & Idhini ya Admin</h3>
+
     
-        <!-- MUONEKANO WA MFUMO (GALLERY POPUPS) -->
+#### Sehemu ya 2 (Copy na ubandike chini ya Sehemu ya 1 kumalizia `frontend/index.html`):
+```html
+    <!-- MUONEKANO WA NDANI YA MFUMO -->
     <section class="section" id="muonekano">
         <div class="section-title">
             <h2>Muonekano wa Ndani ya Mfumo</h2>
             <p>Bonyeza picha yoyote hapa chini kuiona kwa ukubwa zaidi</p>
         </div>
         <div class="grid-3">
-            <div class="gallery-card" onclick="openImagePopup('assets/images/login-bg.jpg', 'Dashibodi Kuu ya Takwimu za Mauzo na Faida')">
+            <div class="card-box" onclick="openImagePopup('assets/images/login-bg.jpg', 'Dashibodi Kuu ya Takwimu za Mauzo na Faida')">
                 <img src="assets/images/login-bg.jpg" onerror="this.src='assets/images/istockphoto-2243953002-1024x1024.jpg'" alt="Dashboard">
-                <div class="gallery-info">
-                    <h4>📊 Admin Analytics Dashboard</h4>
+                <div class="card-body">
+                    <h3>📊 Admin Analytics Dashboard</h3>
                     <p>Fuatilia mauzo ya leo, faida halisi, na grafu za mwenendo wa biashara.</p>
                 </div>
             </div>
-            <div class="gallery-card" onclick="openImagePopup('assets/images/istockphoto-2243953002-1024x1024.jpg', 'Usimamizi wa Wafanyakazi na Vyeo (HR & Role Access)')">
+            <div class="card-box" onclick="openImagePopup('assets/images/istockphoto-2243953002-1024x1024.jpg', 'Usimamizi wa Wafanyakazi na Vyeo (HR & Role Access)')">
                 <img src="assets/images/istockphoto-2243953002-1024x1024.jpg" alt="Staff Access">
-                <div class="gallery-info">
-                    <h4>👥 Usimamizi wa Wateja & Wafanyakazi</h4>
+                <div class="card-body">
+                    <h3>👥 Usimamizi wa Wateja & Wafanyakazi</h3>
                     <p>Tenganisha mamlaka kati ya Cashier, Manager, na Administrator.</p>
                 </div>
             </div>
-            <div class="gallery-card" onclick="openImagePopup('assets/images/login-bg.jpg', 'Ripoti za Funga Duka Kwenye Barua Pepe (Email Automation)')">
-                <img src="assets/images/login-bg.jpg" onerror="this.src='assets/images/istockphoto-2243953002-1024x1024.jpg'" alt="Email Report">
-                <div class="gallery-info">
-                    <h4>📧 Ripoti za Email Kila Jioni</h4>
+            <div class="card-box" onclick="openImagePopup('assets/images/SKU-KILO-03.jpg', 'Ripoti za Funga Duka Kwenye Barua Pepe (Email Automation)')">
+                <img src="assets/images/SKU-KILO-03.jpg" onerror="this.src='assets/images/login-bg.jpg'" alt="Email Report">
+                <div class="card-body">
+                    <h3>📧 Ripoti za Email Kila Jioni</h3>
                     <p>Funga duka kwa kubonyeza kitufe kimoja na upokee muhtasari kwenye email yako.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- POP-UP MODAL YA KUKUZA PICHA (IMAGE LIGHTBOX) -->
+    <!-- POP-UP MODAL YA KUKUZA PICHA -->
     <div class="modal-backdrop" id="imageModal" onclick="closeModals(event)">
         <div class="modal-box lightbox-box" onclick="event.stopPropagation()">
-            <button class="close-btn" onclick="document.getElementById('imageModal').classList.remove('active')">✕</button>
+            <button type="button" class="close-btn" onclick="closeAllModals()">✕</button>
             <img id="lightboxImg" src="" alt="Preview">
             <p id="lightboxCaption" style="margin-top: 0.8rem; font-weight: 600; color: #5eead4;"></p>
         </div>
     </div>
 
-    <!-- MODAL YA LOGIN NA SIGNUP -->
+    <!-- MODAL MOJA TU YA LOGIN NA SIGNUP -->
     <div class="modal-backdrop" id="authModal" onclick="closeModals(event)">
         <div class="modal-box" onclick="event.stopPropagation()">
-            <button class="close-btn" onclick="document.getElementById('authModal').classList.remove('active')">✕</button>
+            <button type="button" class="close-btn" onclick="closeAllModals()">✕</button>
             
             <div class="auth-tabs">
-                <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Ingia (Login)</button>
-                <button class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Jisajili (Signup)</button>
+                <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Ingia (Login)</button>
+                <button type="button" class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Jisajili (Signup)</button>
             </div>
 
             <div id="authAlert" class="alert-msg"></div>
@@ -209,7 +209,7 @@
                 <button type="submit" id="btnLandingLogin" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">🔐 Ingia Mfumoni</button>
             </form>
 
-            <!-- FOMU YA SIGNUP (INASUBIRI IDHINI YA ADMIN) -->
+            <!-- FOMU YA SIGNUP -->
             <form id="landingSignupForm" onsubmit="handleLandingSignup(event)" style="display: none;">
                 <div class="form-group">
                     <label>Jina la Mtumiaji (Username)</label>
@@ -236,20 +236,30 @@
     </div>
 
     <script>
+        function closeAllModals() {
+            document.getElementById('imageModal').classList.remove('active');
+            document.getElementById('authModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
         function openImagePopup(src, caption) {
+            closeAllModals();
             document.getElementById('lightboxImg').src = src;
             document.getElementById('lightboxCaption').innerText = caption;
             document.getElementById('imageModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
         }
 
         function openAuthModal(mode) {
+            closeAllModals();
             switchAuthTab(mode);
             document.getElementById('authModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
         }
 
         function closeModals(e) {
             if (e.target.classList.contains('modal-backdrop')) {
-                e.target.classList.remove('active');
+                closeAllModals();
             }
         }
 
@@ -332,5 +342,4 @@
         }
     </script>
 </body>
-</html>
-            
+</html>                    
