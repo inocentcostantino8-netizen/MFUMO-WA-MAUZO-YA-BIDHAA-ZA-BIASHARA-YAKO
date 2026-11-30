@@ -1,7 +1,8 @@
 // =========================================================================
 // SMARTBIZ SYSTEM - HIGH-SPEED CACHED API CONNECTOR
 // =========================================================================
-const API_BASE_URL = "https://onrender.com";
+const API_BASE_URL = "https://mfumo-wa-mauzo-ya-bidhaa-za-biashara-yako.onrender.com";
+
 
 // Hifadhi ya muda mfupi ya kasi (In-memory cache)
 const SMARTBIZ_CACHE = new Map();
