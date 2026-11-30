@@ -3,6 +3,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.database import initialize_database
 from backend.customers.router import router as customers_router
+from fastapi.middleware.gzip import GZipMiddleware
+
 
 # --- BADILISHA HAPA: Kuingiza kutoka kwenye faili la router moja kwa moja ---
 from backend.auth.router import router as auth_router
@@ -23,6 +25,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(GZipMiddleware, minimum_size=500)
+
 
 
 @app.on_event("startup")
