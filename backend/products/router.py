@@ -114,3 +114,69 @@ def get_automated_purchase_orders():
     finally:
         cursor.close()
         conn.close()
+class ProductUpdateSchema(BaseModel):
+    name: str
+    sku: str
+    buying_price: float
+    selling_price: float
+    stock_quantity: int
+    low_stock_threshold: Optional[int] = 10
+
+@router.put("/{product_id}")
+def update_existing_product(product_id: int, payload: ProductUpdateSchema):
+    """Inahariri taarifa za bidhaa ghalani bila kuathiri risiti za mauzo ya zamani."""
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True, buffered=True)
+    try:
+        cursor.execute("SELECT id FROM products WHERE id = %s;", (product_id,))
+        if not cursor.fetchone():
+            raise HTTPException(status_code=404, detail="Bidhaa haipatikani ghalani!")
+
+        cursor.execute("SELECT id FROM products WHERE sku = %s AND id != %s;", (payload.sku, product_id))
+        if cursor.fetchone():
+            raise HTTPException(status_code=400, detail="Nambari hii ya SKU tayari inatumiwa na bidhaa nyingine!")
+
+        cursor.execute("""
+            UPDATE products 
+            SET name = %s, sku = %s, buying_price = %s, selling_price = %s, stock_quantity = %s, low_stock_threshold = %s
+            WHERE id = %s;
+        """, (payload.name, payload.sku, payload.buying_price, payload.selling_price, payload.stock_quantity, payload.low_stock_threshold, product_id))
+
+        if payload.stock_quantity > (payload.low_stock_threshold or 10):
+            cursor.execute("UPDATE purchase_orders SET status = 'Imekamilika' WHERE product_id = %s AND status = 'Inasubiri Kuidhinishwa';", (product_id,))
+
+        conn.commit()
+        return {"success": True, "message": f"Taarifa za [{payload.name}] zimesasishwa kikamilifu!"}
+    except HTTPException:
+        conn.rollback()
+        raise
+    except Exception as e:
+        conn.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+    finally:
+        cursor.close()
+        conn.close()
+
+@router.delete("/{product_id}")
+def delete_existing_product(product_id: int):
+    """Inafuta bidhaa ghalani huku ikilinda historia ya mauzo (ON DELETE SET NULL)."""
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True, buffered=True)
+    try:
+        cursor.execute("SELECT id, name FROM products WHERE id = %s;", (product_id,))
+        product = cursor.fetchone()
+        if not product:
+            raise HTTPException(status_code=404, detail="Bidhaa haipatikani!")
+
+        cursor.execute("DELETE FROM products WHERE id = %s;", (product_id,))
+        conn.commit()
+        return {"success": True, "message": f"Bidhaa [{product['name']}] imefutwa ghalani bila kuathiri mauzo ya zamani!"}
+    except HTTPException:
+        conn.rollback()
+        raise
+    except Exception as e:
+        conn.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+    finally:
+        cursor.close()
+        conn.close()
