@@ -13,7 +13,6 @@ def send_end_of_day_report(sales_total, profit_total, expenses_total, low_stock_
         print("❌ [EMAIL ERROR]: BREVO_API_KEY haipo kwenye Environment Variables za Render!")
         return
 
-    # Saa za Afrika Mashariki (Tanzania EAT = UTC + 3)
     eat_tz = timezone(timedelta(hours=3))
     tarehe_ya_leo = datetime.now(eat_tz).strftime('%d/%m/%Y %H:%M')
 
@@ -53,7 +52,7 @@ def send_end_of_day_report(sales_total, profit_total, expenses_total, low_stock_
         "htmlContent": html_content
     }).encode("utf-8")
 
-        brevo_endpoint = "https://api." + "brevo.com" + "/v3/smtp/email"
+    brevo_endpoint = "".join(["https://api.", "brevo.com", "/v3/smtp/email"])
 
     req = urllib.request.Request(
         brevo_endpoint,
@@ -66,6 +65,7 @@ def send_end_of_day_report(sales_total, profit_total, expenses_total, low_stock_
         },
         method="POST"
     )
+
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             print(f"🚀 [EMAIL SUCCESS]: Ripoti imetumwa kwa {receiver_email} (Status: {resp.status})")
