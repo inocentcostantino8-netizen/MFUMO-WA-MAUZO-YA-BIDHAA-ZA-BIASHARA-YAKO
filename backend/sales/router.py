@@ -48,8 +48,15 @@ def get_advanced_dashboard_analytics():
         low_stock_data = cursor.fetchone()
         
         # E. Miamala 5 ya hivi karibuni
-        cursor.execute("SELECT id, final_amount, discount, sale_date FROM sales ORDER BY id DESC LIMIT 5;")
-        recent_sales = cursor.fetchall()
+                # F. Bidhaa 5 Zinazoongoza kwa Mauzo (Top Moving Products)
+        cursor.execute("""
+            SELECT p.name, SUM(si.quantity) as total_qty, SUM(si.quantity * si.price) as total_revenue
+            FROM sale_items si
+            JOIN products p ON si.product_id = p.id
+            GROUP BY si.product_id, p.name
+            ORDER BY total_qty DESC LIMIT 5;
+        """)
+        top_prods = cursor.fetchall()
         
         return {
             "metrics": {
@@ -59,8 +66,9 @@ def get_advanced_dashboard_analytics():
                 "low_stock_alerts": low_stock_data["low_stock"] if 'low_stock' in low_stock_data else low_stock_data.get("COUNT(*)", 0)
             },
             "recent_transactions": [dict(row) for row in recent_sales],
-            "top_products": []
+            "top_products": [dict(row) for row in top_prods]
         }
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     finally:
