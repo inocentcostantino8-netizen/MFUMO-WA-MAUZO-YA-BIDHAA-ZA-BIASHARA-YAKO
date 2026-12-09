@@ -1,15 +1,23 @@
 import os
 import json
 import urllib.request
-from datetime import datetime
+import urllib.error
+from datetime import datetime, timezone, timedelta
 
-BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
-SENDER_EMAIL = os.getenv("SENDER_EMAIL", "inocentcostantino8@gmail.com")
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
+SENDER_EMAIL = os.getenv("SENDER_EMAIL", "inocentcostantino8@gmail.com").strip()
 
 def send_end_of_day_report(sales_total, profit_total, expenses_total, low_stock_count, receiver_email):
-    """Inatuma ripoti ya funga duka kupitia HTTPS API (Haizuiwi na Render)."""
+    """Inatuma ripoti ya funga duka kwa mtumiaji yeyote aliyelogin kupitia Brevo API."""
+    if not BREVO_API_KEY:
+        print("❌ [EMAIL ERROR]: BREVO_API_KEY haipo kwenye Environment Variables za Render!")
+        return
+
+    # Saa za Afrika Mashariki (Tanzania EAT = UTC + 3)
+    eat_tz = timezone(timedelta(hours=3))
+    tarehe_ya_leo = datetime.now(eat_tz).strftime('%d/%m/%Y %H:%M')
+
     subject = "📊 Ripoti ya SmartBiz Pro - Muhtasari wa Funga Duka Live"
-    tarehe_ya_leo = datetime.now().strftime('%d/%m/%Y %H:%M')
 
     html_content = f"""
     <html>
@@ -19,8 +27,8 @@ def send_end_of_day_report(sales_total, profit_total, expenses_total, low_stock_
                 <h1 style="color: #0d9488; margin: 0;">SmartBiz Pro</h1>
                 <p style="color: #64748b; margin: 5px 0 0 0;">Muhtasari wa Funga Duka</p>
             </div>
-            <p>Habari <strong>Mkurugenzi Inocent</strong>,</p>
-            <p>Duka lako limefungwa rasmi. Hapa chini ni mahesabu ya leo kutoka kwenye hifadhidata ya MySQL:</p>
+            <p>Habari <strong>{receiver_email}</strong>,</p>
+            <p>Duka limefungwa rasmi. Hapa chini ni mahesabu ya leo kutoka kwenye hifadhidata ya MySQL:</p>
             <div style="margin: 20px 0; padding: 15px; background: #fafaf9; border-radius: 8px; border-left: 4px solid #0284c7;">
                 <p style="margin: 5px 0;">💰 <strong>Jumla ya Mauzo ya Leo:</strong> <span style="color: #0284c7; font-weight: bold;">TSH {sales_total:,.2f}</span></p>
                 <p style="margin: 5px 0;">💸 <strong>Matumizi ya Uendeshaji:</strong> <span style="color: #ef4444; font-weight: bold;">TSH {expenses_total:,.2f}</span></p>
@@ -31,7 +39,7 @@ def send_end_of_day_report(sales_total, profit_total, expenses_total, low_stock_
                 <p style="margin: 0; color: #c2410c;">⚠️ <strong>Tahadhari ya Ghala:</strong> Bidhaa <strong>{low_stock_count}</strong> zimepungua stoki.</p>
             </div>
             <p style="font-style: italic; font-size: 13px; color: #64748b; text-align: center;">
-                Imetolewa kiotomatiki na SmartBiz Pro tarehe {tarehe_ya_leo}.
+                Imetolewa kiotomatiki na SmartBiz Pro tarehe {tarehe_ya_leo} (EAT).
             </p>
         </div>
     </body>
@@ -56,13 +64,11 @@ def send_end_of_day_report(sales_total, profit_total, expenses_total, low_stock_
         method="POST"
     )
 
-    import urllib.error
-
-try:
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        print(f"🚀 [EMAIL SUCCESS]: Ripoti imetumwa kwa {receiver_email} (Status: {resp.status})")
-except urllib.error.HTTPError as e:
-    error_body = e.read().decode("utf-8")
-    print(f"❌ [BREVO API ERROR {e.code}]: {error_body}")
-except Exception as e:
-    print(f"❌ [EMAIL ERROR]: {e}")
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            print(f"🚀 [EMAIL SUCCESS]: Ripoti imetumwa kwa {receiver_email} (Status: {resp.status})")
+    except urllib.error.HTTPError as e:
+        error_body = e.read().decode("utf-8")
+        print(f"❌ [BREVO API ERROR {e.code}]: {error_body}")
+    except Exception as e:
+        print(f"❌ [EMAIL ERROR]: {e}")
