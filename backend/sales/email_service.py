@@ -53,17 +53,19 @@ def send_end_of_day_report(sales_total, profit_total, expenses_total, low_stock_
         "htmlContent": html_content
     }).encode("utf-8")
 
+        brevo_endpoint = "https://api." + "brevo.com" + "/v3/smtp/email"
+
     req = urllib.request.Request(
-        "https://brevo.com",
+        brevo_endpoint,
         data=payload,
         headers={
             "accept": "application/json",
             "api-key": BREVO_API_KEY,
-            "content-type": "application/json"
+            "content-type": "application/json",
+            "User-Agent": "SmartBiz-Pro/1.0"
         },
         method="POST"
     )
-
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             print(f"🚀 [EMAIL SUCCESS]: Ripoti imetumwa kwa {receiver_email} (Status: {resp.status})")
