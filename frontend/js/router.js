@@ -973,7 +973,18 @@ async function fetchAdvancedDashboardAnalytics() {
             } else {
                 tableBody.innerHTML = "";
                 data.recent_transactions.forEach(sale => {
-                    const dateObj = sale.sale_date ? new Date(sale.sale_date) : new Date();
+                    const rawDateStr = sale.sale_date ? (sale.sale_date.endsWith('Z') ? sale.sale_date : sale.sale_date + 'Z') : null;
+                    const dateObj = rawDateStr ? new Date(rawDateStr) : new Date();
+                    const formattedDate = dateObj.toLocaleString('sw-TZ', {
+                            timeZone: 'Africa/Dar_es_Salaam',
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            second: '2-digit',
+                            hour12: false
+                        });
                     tableBody.innerHTML += `
                         <tr>
                             <td><strong>#SB-${sale.id}</strong></td>
@@ -1208,8 +1219,19 @@ async function fetchAllSystemSales(searchQuery = "") {
         tableBody.innerHTML = "";
         filteredSales.forEach(sale => {
             // Kugeuza tarehe ya SQLite kuwa muundo wa kusomeka kwa urahisi
-            const dateObj = sale.sale_date ? new Date(sale.sale_date) : new Date();
-            const formattedDate = dateObj.toLocaleString('sw-TZ', { hour12: false });
+            const rawDateStr = sale.sale_date ? (sale.sale_date.endsWith('Z') ? sale.sale_date : sale.sale_date + 'Z') : null;
+const dateObj = rawDateStr ? new Date(rawDateStr) : new Date();
+const formattedDate = dateObj.toLocaleString('sw-TZ', {
+    timeZone: 'Africa/Dar_es_Salaam',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+});
+
             
             // Hesabu kulingana na data halisi za SQLite: final_amount, discount, na subtotal (final + discount)
             const discountGiven = sale.discount || 0;
