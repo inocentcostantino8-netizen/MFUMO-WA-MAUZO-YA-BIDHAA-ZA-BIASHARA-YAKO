@@ -255,6 +255,25 @@
             <!-- 2. FOMU YA SIGNUP -->
             <form id="landingSignupForm" onsubmit="handleLandingSignup(event)" style="display: none;">
                 <div class="form-group">
+    <label>Aina ya Biashara (Sekta)</label>
+    <select id="signupBusinessType" style="width:100%; padding:0.72rem; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff;">
+        <option value="Pharmacy">💊 Duka la Dawa (Pharmacy)</option>
+        <option value="Retail & Grocery">🛒 Duka la Bidhaa / Supermarket (Retail)</option>
+        <option value="Hardware">🛠️ Vifaa vya Ujenzi (Hardware)</option>
+        <option value="Electronics">📱 Vifaa vya Kielektroniki (Electronics)</option>
+        <option value="Others">🏢 Biashara Nyinginezo (Others)</option>
+    </select>
+</div>
+<div class="form-group">
+    <label>Mtindo wa Biashara (Kategoria)</label>
+    <select id="signupSaleMode" style="width:100%; padding:0.72rem; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff;">
+        <option value="Rejareja">🛍️ Rejareja (Retail)</option>
+        <option value="Jumla">📦 Jumla (Wholesale)</option>
+        <option value="Jumla & Rejareja">🔄 Jumla na Rejareja</option>
+    </select>
+</div>
+
+                <div class="form-group">
                     <label>Jina la Mtumiaji (Username)</label>
                     <input type="text" id="signupUsername" required placeholder="Mfano: juma_sales">
                 </div>
@@ -379,6 +398,9 @@
         }
 
         async function handleLandingLogin(e) {
+            localStorage.setItem("smartbiz_business_type", res.business_type || "Retail & Grocery");
+            localStorage.setItem("smartbiz_sale_mode", res.sale_mode || "Rejareja");
+
             e.preventDefault();
             const btn = document.getElementById('btnLandingLogin');
             btn.disabled = true;
