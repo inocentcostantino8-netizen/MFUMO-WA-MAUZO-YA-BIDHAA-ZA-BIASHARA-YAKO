@@ -8,18 +8,100 @@
     <link rel="stylesheet" href="css/dashboard.css">
     <script src="js/api.js"></script>
     <script src="js/layout.js"></script>
+    <style>
+        /* PRINT STYLES: INACHAPISHA RISITI PEKE YAKE BILA MENYU */
+        @media print {
+            body * { visibility: hidden; }
+            #printableReceiptArea, #printableReceiptArea * { visibility: visible; }
+            #printableReceiptArea {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                max-width: 380px;
+                margin: 0 auto;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print { display: none !important; }
+        }
+        .receipt-backdrop {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85);
+            z-index: 9999; justify-content: center; align-items: center; padding: 1rem; overflow-y: auto;
+        }
+        .receipt-backdrop.active { display: flex; }
+        .receipt-card {
+            background: #fff; color: #0f172a; width: 100%; max-width: 430px;
+            border-radius: 12px; padding: 1.5rem; box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+    </style>
 </head>
 <body>
     <div class="dashboard-wrapper" id="appWrapper"></div>
 
+    <!-- INTERACTIVE RECEIPT MODAL (PRINT & WHATSAPP) -->
+    <div class="receipt-backdrop" id="receiptModal">
+        <div class="receipt-card" id="printableReceiptArea">
+            <div style="text-align: center; border-bottom: 2px dashed #0d9488; padding-bottom: 12px; margin-bottom: 12px;">
+                <div id="rcpSectorBadge" style="display:inline-block; background:#ccfbf1; color:#0f766e; font-size:0.72rem; font-weight:800; padding:3px 10px; border-radius:99px; margin-bottom:4px;"></div>
+                <h2 id="rcpBizName" style="margin: 0; font-size: 1.35rem; color: #0f172a;">SmartBiz Pro</h2>
+                <p id="rcpMetaInfo" style="font-size: 0.78rem; color: #64748b; margin-top: 4px;"></p>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:10px; background:#f8fafc; padding:8px; border-radius:6px;">
+                <span>Risiti Na: <strong id="rcpId">#SB-00</strong></span>
+                <span>Aina: <strong id="rcpSaleMode" style="color:#0d9488;">Rejareja</strong></span>
+            </div>
+
+            <table style="width:100%; border-collapse:collapse; font-size:0.84rem; margin-bottom:12px;">
+                <thead>
+                    <tr style="border-bottom:1px solid #cbd5e1; text-align:left; color:#475569;">
+                        <th style="padding:5px 0;">Bidhaa & Maelezo</th>
+                        <th style="text-align:center;">Idadi</th>
+                        <th style="text-align:right;">Jumla</th>
+                    </tr>
+                </thead>
+                <tbody id="rcpItemsBody"></tbody>
+            </table>
+
+            <div style="border-top: 1px dashed #cbd5e1; padding-top: 8px; font-size: 0.88rem;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <span>Subtotal:</span><strong id="rcpSub">TSH 0</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px; color:#ef4444;">
+                    <span>Punguzo (Discount):</span><strong id="rcpDisc">- TSH 0</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:1.15rem; font-weight:800; color:#0d9488; border-top:2px solid #0f172a; padding-top:6px;">
+                    <span>JUMLA KUU:</span><span id="rcpTotal">TSH 0</span>
+                </div>
+            </div>
+
+            <div id="rcpSectorFooterNote" style="margin-top:12px; padding:8px; background:#fffbeb; border-left:3px solid #f59e0b; font-size:0.76rem; color:#92400e; border-radius:4px;"></div>
+
+            <!-- SEHEMU INTERACTIVE YA WHATSAPP NA PRINT (HAICHAPISHWI) -->
+            <div class="no-print" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
+                <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">📲 Tuma Risiti WhatsApp (Weka Namba ya Mteja):</label>
+                <div style="display:flex; gap:6px; margin-bottom:10px;">
+                    <input type="text" id="rcpCustomerPhone" placeholder="Mfano: 0755123456" style="flex:1; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem;">
+                    <button type="button" onclick="sendReceiptWhatsApp()" style="background:#16a34a; color:#fff; border:none; padding:0 12px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.82rem;">WhatsApp</button>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+                    <button type="button" onclick="window.print()" style="background:#0284c7; color:#fff; border:none; padding:9px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.85rem;">🖨️ Chapisha / PDF</button>
+                    <button type="button" onclick="closeReceiptModal()" style="background:#334155; color:#fff; border:none; padding:9px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.85rem;">✕ Funga</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <script>
         let allProducts = [];
         let cart = [];
         let activePriceMode = localStorage.getItem("smartbiz_sale_mode") === "Jumla" ? "Jumla" : "Rejareja";
+        let lastReceiptData = null;
 
         document.addEventListener("DOMContentLoaded", () => {
             const cfg = getCurrentSectorConfig();
-            initMultiPageLayout("pos", cfg.posLabel, "Chagua Rejareja au Jumla na ukamilishe mauzo kwa haraka");
+            initMultiPageLayout("pos", cfg.posLabel, "Chagua Rejareja au Jumla na utoe risiti ya kuchapisha au WhatsApp");
 
             const body = document.getElementById("pageBody");
             body.innerHTML = `
@@ -50,7 +132,7 @@
                                 <input type="number" id="posDisc" value="0" min="0" oninput="updateCartUI()" class="pos-summary-input">
                             </div>
                             <div class="summary-line total-line"><span>Jumla Kuu</span><span id="posTotal">TSH 0</span></div>
-                            <button id="btnPay" class="btn-checkout-pay" onclick="checkoutNow()">💳 Kamilisha Malipo</button>
+                            <button id="btnPay" class="btn-checkout-pay" onclick="checkoutNow()">💳 Kamilisha Malipo & Risiti</button>
                         </div>
                     </div>
                 </div>
@@ -84,7 +166,7 @@
                     ? `<img src="${p.image_url}" style="width:100%; height:90px; object-fit:cover; border-radius:6px;">`
                     : `<div style="height:90px; display:flex; align-items:center; justify-content:center; font-size:2.2rem;">📦</div>`;
                 return `
-                    <div class="pos-product-card" onclick="addToCart('${p.name.replace(/'/g, "\\'")}', ${price})">
+                    <div class="pos-product-card" onclick="addProductObjToCart(${p.id}, ${price})">
                         <div class="pos-prod-img-box">
                             ${imgHtml}
                             <span class="pos-stock-tag ${p.stock_quantity <= 10 ? 'warning' : ''}">Stoki: ${p.stock_quantity}</span>
@@ -98,10 +180,23 @@
             }).join("");
         }
 
-        function addToCart(name, price) {
-            const existing = cart.find(i => i.name === name && i.price === price);
-            if (existing) existing.quantity += 1;
-            else cart.push({ name, price, quantity: 1 });
+        function addProductObjToCart(prodId, price) {
+            const prod = allProducts.find(x => x.id === prodId);
+            if (!prod) return;
+            const existing = cart.find(i => i.id === prodId && i.price === price);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({
+                    id: prod.id,
+                    name: prod.name,
+                    sku: prod.sku,
+                    batch: prod.batch_number || "",
+                    expiry: prod.expiry_date || "",
+                    price: price,
+                    quantity: 1
+                });
+            }
             updateCartUI();
         }
 
@@ -143,23 +238,122 @@
             btn.disabled = true;
             btn.innerText = "⏳ Inakamilisha...";
 
+            const sub = cart.reduce((acc, i) => acc + (i.price * i.quantity), 0);
+            const disc = parseFloat(document.getElementById("posDisc").value) || 0;
+            const itemsSnapshot = JSON.parse(JSON.stringify(cart));
+
             try {
                 const payload = {
                     cashier_id: 1,
-                    discount: parseFloat(document.getElementById("posDisc").value) || 0,
-                    items: cart.map(i => ({ product_name: i.name, quantity: i.quantity, price: i.price }))
+                    discount: disc,
+                    items: itemsSnapshot.map(i => ({ product_name: i.name, quantity: i.quantity, price: i.price }))
                 };
                 const res = await API.post("/sales/checkout", payload);
-                alert(`🎉 Muamala Umekamilika!\nRisiti: #SB-${res.sale_id}\nKiasi: TSH ${res.total_paid.toLocaleString()}`);
+
+                openSectorReceiptModal({
+                    sale_id: res.sale_id,
+                    items: itemsSnapshot,
+                    subtotal: sub,
+                    discount: disc,
+                    total: res.total_paid,
+                    mode: activePriceMode
+                });
+
                 clearCart();
                 fetchPosProducts();
             } catch (err) {
                 alert("❌ " + err.message);
             } finally {
                 btn.disabled = false;
-                btn.innerText = "💳 Kamilisha Malipo";
+                btn.innerText = "💳 Kamilisha Malipo & Risiti";
             }
+        }
+
+        function openSectorReceiptModal(data) {
+            lastReceiptData = data;
+            const bType = localStorage.getItem("smartbiz_business_type") || "Retail & Grocery";
+            const bizName = localStorage.getItem("smartbiz_business_name") || "SmartBiz Pro";
+            const cashier = localStorage.getItem("smartbiz_username") || "Staff";
+            const cfg = getCurrentSectorConfig();
+
+            const eatNow = new Date().toLocaleString('sw-TZ', {
+                timeZone: 'Africa/Dar_es_Salaam',
+                year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
+            });
+
+            document.getElementById("rcpSectorBadge").innerText = `${cfg.icon} SEKTA: ${bType.toUpperCase()}`;
+            document.getElementById("rcpBizName").innerText = bizName;
+            document.getElementById("rcpMetaInfo").innerText = `Tarehe: ${eatNow} (EAT) | Muhudumu: ${cashier}`;
+            document.getElementById("rcpId").innerText = `#SB-${data.sale_id}`;
+            document.getElementById("rcpSaleMode").innerText = data.mode;
+                        document.getElementById("rcpSub").innerText = `TSH ${data.subtotal.toLocaleString()}`;
+            document.getElementById("rcpDisc").innerText = `- TSH ${data.discount.toLocaleString()}`;
+            document.getElementById("rcpTotal").innerText = `TSH ${data.total.toLocaleString()}`;
+
+            // MAELEZO YA KILA BIDHAA KULINGANA NA SEKTA
+            document.getElementById("rcpItemsBody").innerHTML = data.items.map(item => {
+                let specLine = `<span style="font-size:0.72rem; color:#64748b;">SKU: ${item.sku}</span>`;
+                if (bType === "Pharmacy") {
+                    specLine = `<span style="font-size:0.72rem; color:#0f766e;">Batch: ${item.batch || 'N/A'} | Exp: ${item.expiry || 'N/A'}</span>`;
+                } else if (bType === "Hardware" || bType === "Electronics") {
+                    specLine = `<span style="font-size:0.72rem; color:#0284c7;">Serial/Batch: ${item.batch || item.sku}</span>`;
+                }
+                return `
+                    <tr style="border-bottom: 1px dashed #e2e8f0;">
+                        <td style="padding: 6px 0;"><strong>${item.name}</strong><br>${specLine}</td>
+                        <td style="text-align: center;">${item.quantity}</td>
+                        <td style="text-align: right; font-weight: 600;">TSH ${(item.price * item.quantity).toLocaleString()}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            // UJUMBE MAALUM WA CHINI KULINGANA NA SEKTA
+            const noteEl = document.getElementById("rcpSectorFooterNote");
+            if (bType === "Pharmacy") {
+                noteEl.innerHTML = "💊 <strong>Tahadhari ya Dawa:</strong> Tumia dawa kwa kufuata maelekezo ya daktari/mfamasia. Dawa zilizouzwa hazirudishwi kwa usalama wa kiafya.";
+            } else if (bType === "Hardware" || bType === "Electronics") {
+                noteEl.innerHTML = "🛠️ <strong>Dhamana (Warranty):</strong> Tunza risiti hii yenye Serial/Batch No. kwa ajili ya uhakiki wa kifaa chako.";
+            } else {
+                noteEl.innerHTML = "🛒 <strong>Asante kwa Biashara!</strong> Kagua bidhaa na chenji yako kabla ya kuondoka kaunta. Karibu tena!";
+            }
+
+            document.getElementById("receiptModal").classList.add("active");
+        }
+
+        function closeReceiptModal() {
+            document.getElementById("receiptModal").classList.remove("active");
+        }
+
+        function sendReceiptWhatsApp() {
+            if (!lastReceiptData) return;
+            let rawPhone = document.getElementById("rcpCustomerPhone").value.trim().replace(/\s+/g, "");
+            if (!rawPhone) {
+                alert("Tafadhali ingiza namba ya WhatsApp ya mteja kwanza!");
+                return;
+            }
+            if (rawPhone.startsWith("0")) rawPhone = "255" + rawPhone.slice(1);
+            if (rawPhone.startsWith("+")) rawPhone = rawPhone.slice(1);
+
+            const bizName = localStorage.getItem("smartbiz_business_name") || "SmartBiz Pro";
+            const bType = localStorage.getItem("smartbiz_business_type") || "Retail";
+            const itemsText = lastReceiptData.items.map(i => {
+                const extra = (bType === "Pharmacy" && i.expiry) ? ` [Exp: ${i.expiry}]` : "";
+                return `• ${i.name}${extra} x${i.quantity} = TSH ${(i.price * i.quantity).toLocaleString()}`;
+            }).join("\n");
+
+            const msg = `*${bizName.toUpperCase()} (${bType})*\n` +
+                `Risiti Na: *#SB-${lastReceiptData.sale_id}* (${lastReceiptData.mode})\n` +
+                `------------------------\n` +
+                `${itemsText}\n` +
+                `------------------------\n` +
+                `Punguzo: TSH ${lastReceiptData.discount.toLocaleString()}\n` +
+                `*JUMLA KUU: TSH ${lastReceiptData.total.toLocaleString()}*\n\n` +
+                `Asante kwa kuhudumiwa nasi!`;
+
+            const waBase = "".concat("https://wa.", "me/");
+            window.open(`${waBase}${rawPhone}?text=${encodeURIComponent(msg)}`, "_blank");
         }
     </script>
 </body>
 </html>
+
