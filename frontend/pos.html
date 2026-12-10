@@ -162,9 +162,8 @@
             }
             grid.innerHTML = filtered.map(p => {
                 const price = activePriceMode === "Jumla" ? (p.wholesale_price || p.selling_price) : p.selling_price;
-                const imgHtml = p.image_url
-                    ? `<img src="${p.image_url}" style="width:100%; height:90px; object-fit:cover; border-radius:6px;">`
-                    : `<div style="height:90px; display:flex; align-items:center; justify-content:center; font-size:2.2rem;">📦</div>`;
+                const imgHtml = getProductVisualHtml(p, 90);
+
                 return `
                     <div class="pos-product-card" onclick="addProductObjToCart(${p.id}, ${price})">
                         <div class="pos-prod-img-box">
