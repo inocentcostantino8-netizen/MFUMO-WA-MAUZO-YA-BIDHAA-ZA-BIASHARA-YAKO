@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz Pro - Sales & Invoices</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+</head>
+<body>
+    <div class="dashboard-wrapper" id="appWrapper"></div>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            initMultiPageLayout("sales", "Sales & Risiti za Mauzo", "Historia kamili ya miamala yote (Saa za EAT)");
+            document.getElementById("pageBody").innerHTML = `
+                <div class="data-card">
+                    <div class="card-header"><h3>Orodha ya Risiti za Mauzo</h3></div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead><tr><th>ID Risiti</th><th>Tarehe & Muda (EAT)</th><th>Punguzo</th><th>Kiasi Kilicholipwa</th><th>Hali</th></tr></thead>
+                            <tbody id="salesBody"><tr><td colspan="5" style="text-align:center;">Inapakia...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            try {
+                const res = await API.get("/sales/analytics");
+                const rows = res.recent_transactions || [];
+                document.getElementById("salesBody").innerHTML = rows.length ? rows.map(s => `
+                    <tr>
+                        <td><strong>#SB-${s.id}</strong></td>
+                        <td>${formatEATDate(s.sale_date)}</td>
+                        <td>TSH ${(s.discount || 0).toLocaleString()}</td>
+                        <td><strong style="color:#0d9488;">TSH ${s.final_amount.toLocaleString()}</strong></td>
+                        <td><span class="status-badge success">Imekamilika</span></td>
+                    </tr>
+                `).join("") : `<tr><td colspan="5" style="text-align:center;">Hakuna mauzo bado.</td></tr>`;
+            } catch (e) {
+                document.getElementById("salesBody").innerHTML = `<tr><td colspan="5" style="color:#ef4444;">${e.message}</td></tr>`;
+            }
+        });
+    </script>
+</body>
+</html>
