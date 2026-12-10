@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz Pro - Inventory & Pharmacy Stock</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+</head>
+<body>
+    <div class="dashboard-wrapper" id="appWrapper"></div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const cfg = getCurrentSectorConfig();
+            initMultiPageLayout("inventory", cfg.invLabel, `Simamia ${cfg.itemNoun}, Picha, Bei ya Jumla & Rejareja`);
+
+            const body = document.getElementById("pageBody");
+            body.innerHTML = `
+                <div class="dashboard-data-grid" style="grid-template-columns: 2fr 1.1fr;">
+                    <div class="data-card">
+                        <div class="card-header">
+                            <h3>Orodha ya ${cfg.itemNoun} Ghalani</h3>
+                            <input type="text" id="invSearch" oninput="loadInventory(this.value)" placeholder="Tafuta jina, SKU, au Batch..." class="pos-search-field" style="max-width:240px; padding:6px 10px;">
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Picha</th>
+                                        <th>Jina & Batch</th>
+                                        <th>Rejareja</th>
+                                        <th>Jumla</th>
+                                        <th>Stoki</th>
+                                        <th>Expiry</th>
+                                        <th>Vitendo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invTableBody">
+                                    <tr><td colspan="7" style="text-align:center;">Inapakia...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="data-card">
+                        <div class="card-header"><h3>+ Sajili ${cfg.itemNoun} Mpya</h3></div>
+                        <form id="newProdForm" onsubmit="saveNewProduct(event)" style="display:flex; flex-direction:column; gap:0.75rem;">
+                            <div class="input-group" style="margin:0;">
+                                <label style="font-size:0.8rem;">Jina la ${cfg.itemNoun}</label>
+                                <div style="display:flex; gap:6px;">
+                                    <input type="text" id="pName" required placeholder="Mfano: Panadol 500mg / Maji 1.5L" style="flex:1; padding:8px;">
+                                    <button type="button" onclick="searchOnlineImages()" style="background:#0284c7; color:#fff; border:none; padding:0 10px; border-radius:6px; cursor:pointer; font-size:0.8rem; font-weight:700;">🔍 Picha</button>
+                                </div>
+                            </div>
+
+                            <div id="onlineImageResults" style="display:none; background:#f8fafc; padding:8px; border-radius:8px; border:1px dashed #cbd5e1;"></div>
+
+                            <div class="input-group" style="margin:0;">
+                                <label style="font-size:0.8rem;">Link ya Picha (Auto-filled au bandika URL)</label>
+                                <input type="text" id="pImageUrl" placeholder="Itajazwa ukichagua picha juu..." style="padding:8px; font-size:0.85rem;">
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                                <div class="input-group" style="margin:0;">
+                                    <label style="font-size:0.8rem;">SKU / Barcode</label>
+                                    <input type="text" id="pSku" required placeholder="SKU-001" style="padding:8px;">
+                                </div>
+                                <div class="input-group" style="margin:0;">
+                                    <label style="font-size:0.8rem;">Batch No. (Hiari)</label>
+                                    <input type="text" id="pBatch" placeholder="BATCH-2026" style="padding:8px;">
+                                </div>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+                                <div class="input-group" style="margin:0;">
+                                    <label style="font-size:0.75rem;">Bei Kununua</label>
+                                    <input type="number" id="pBuy" required min="0" style="padding:8px;">
+                                </div>
+                                <div class="input-group" style="margin:0;">
+                                    <label style="font-size:0.75rem;">Bei Rejareja</label>
+                                    <input type="number" id="pSell" required min="0" style="padding:8px;">
+                                </div>
+                                <div class="input-group" style="margin:0;">
+                                    <label style="font-size:0.75rem;">Bei Jumla</label>
+                                    <input type="number" id="pWholesale" min="0" placeholder="0" style="padding:8px;">
+                                </div>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                                <div class="input-group" style="margin:0;">
+                                    <label style="font-size:0.8rem;">Idadi ya Stoki</label>
+                                    <input type="number" id="pStock" required min="0" style="padding:8px;">
+                                </div>
+                                <div class="input-group" style="margin:0;">
+                                    <label style="font-size:0.8rem;">Expiry Date (Pharmacy/Food)</label>
+                                    <input type="date" id="pExpiry" style="padding:8px;">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-checkout-pay" style="padding:0.75rem; margin-top:0.3rem;">💾 Hifadhi Ghalani</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            loadInventory();
+        });
+
+        async function searchOnlineImages() {
+            const name = document.getElementById("pName").value.trim();
+            if (!name) { alert("Andika kwanza jina la bidhaa au dawa!"); return; }
+            const box = document.getElementById("onlineImageResults");
+            box.style.display = "block";
+            box.innerHTML = `<p style="font-size:0.8rem; color:#64748b;">⏳ Inatafuta picha nyepesi mtandaoni...</p>`;
+
+            try {
+                const res = await API.get(`/products/fetch-online-image?query=${encodeURIComponent(name)}`);
+                if (!res.images || res.images.length === 0) {
+                    box.innerHTML = `<p style="font-size:0.8rem; color:#ef4444;">Hakuna picha iliyopatikana kwa jina hilo. Jaribu neno la Kiingereza (mfano: Paracetamol, Soap, Sugar).</p>`;
+                    return;
+                }
+                box.innerHTML = `<p style="font-size:0.75rem; color:#0f172a; margin-bottom:5px;">Bonyeza picha kuichagua:</p><div style="display:flex; gap:8px; overflow-x:auto;">` +
+                    res.images.map(url => `
+                        <img src="${url}" onclick="selectOnlineImg('${url}')" style="width:58px; height:58px; object-fit:cover; border-radius:6px; cursor:pointer; border:2px solid #0d9488;">
+                    `).join("") + `</div>`;
+            } catch (e) {
+                box.innerHTML = `<p style="font-size:0.8rem; color:#ef4444;">Hitilafu ya kutafuta picha.</p>`;
+            }
+        }
+
+        function selectOnlineImg(url) {
+            document.getElementById("pImageUrl").value = url;
+            document.getElementById("onlineImageResults").innerHTML = `<p style="font-size:0.8rem; color:#0d9488; font-weight:700;">✅ Picha imechaguliwa!</p>`;
+        }
+
+        async function loadInventory(search = "") {
+            const tbody = document.getElementById("invTableBody");
+            try {
+                const url = search ? `/products?search=${encodeURIComponent(search)}` : "/products";
+                const items = await API.get(url);
+                if (!items || items.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Hakuna bidhaa iliyopatikana.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = items.map(p => {
+                    const imgHtml = p.image_url
+                        ? `<img src="${p.image_url}" style="width:38px; height:38px; object-fit:cover; border-radius:6px;">`
+                        : `<span style="font-size:1.4rem;">📦</span>`;
+                    const isLow = p.stock_quantity <= (p.low_stock_threshold || 10);
+                    return `
+                        <tr>
+                            <td>${imgHtml}</td>
+                            <td>
+                                <strong>${p.name}</strong>
+                                <div style="font-size:0.75rem; color:#64748b;">SKU: ${p.sku} ${p.batch_number ? '| Batch: ' + p.batch_number : ''}</div>
+                            </td>
+                            <td>TSH ${p.selling_price.toLocaleString()}</td>
+                            <td>TSH ${(p.wholesale_price || p.selling_price).toLocaleString()}</td>
