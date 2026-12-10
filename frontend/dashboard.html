@@ -130,8 +130,8 @@
                 // 1. CHORA BAR CHART YA MAUZO
                 const recent = (analytics.recent_transactions || []).slice().reverse();
                 const barLabels = recent.length ? recent.map(r => `#SB-${r.id}`) : ["Hakuna Mauzo"];
-                const barValues = recent.length ? recent.map(r => r.final_amount) :;
-
+                const barValues = recent.length ? recent.map(r => r.final_amount) : [0];
+                
                 const barCtx = document.getElementById("salesBarCanvas");
                 if (barCtx && typeof Chart !== "undefined") {
                     if (salesTrendChart) salesTrendChart.destroy();
