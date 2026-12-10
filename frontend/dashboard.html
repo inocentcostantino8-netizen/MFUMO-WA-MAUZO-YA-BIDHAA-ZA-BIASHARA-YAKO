@@ -3,124 +3,165 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmartBiz - Dashboard</title>
-    
+    <title>SmartBiz Pro - Dashboard</title>
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/dashboard.css">
-    
-    <!-- MPANGILIO SAHIHI WA SCRIPT ZA NDANI -->
-    <script src="js/chart.js"></script>
-    <script src="js/api.js" defer></script>
-    <script src="js/auth.js" defer></script>
-    <script src="js/router.js" defer></script>
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
 </head>
 <body>
+    <div class="dashboard-wrapper" id="appWrapper"></div>
 
-    <div class="dashboard-wrapper">
-        
-        <!-- KIVULI CHA KUFUNGA MENYU KWENYE SIMU -->
-        <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const cfg = getCurrentSectorConfig();
+            initMultiPageLayout("dashboard", `Dashboard Kuu (${cfg.badge})`, null);
 
-        <!-- ==========================================
-             1. MENYU YA PEMBENI (SIDEBAR DRAWER)
-             ========================================== -->
-        <aside class="sidebar" id="mainSidebar">
-            <div class="sidebar-brand">
-                <h2>SmartBiz</h2>
-                <span class="brand-badge">PRO</span>
-            </div>
-
-            <nav class="sidebar-menu">
-                <p class="menu-category">Mkuu</p>
-                <a href="#" class="menu-item active" data-page="admin-dash">
-                    <span class="menu-icon">📊</span> Admin Dashboard
-                </a>
-                <a href="#" class="menu-item" data-page="pos">
-                    <span class="menu-icon">🛒</span> Point of Sale (POS)
-                </a>
-
-                <p class="menu-category">Biashara</p>
-                <a href="#" class="menu-item" data-page="inventory">
-                    <span class="menu-icon">📦</span> Inventory / Stock
-                </a>
-                <a href="#" class="menu-item" data-page="sales"> 
-                    <span class="menu-icon">🧾</span> Sales & Invoices
-                </a>
-                <a href="#" class="menu-item" data-page="expenses">
-                    <span class="menu-icon">💸</span> Expense Tracker
-                </a>                
-
-                <p class="menu-category">Watu & Ripoti</p>
-                <a href="#" class="menu-item" data-page="customers">
-                    <span class="menu-icon">👥</span> Customers Profile
-                </a>
-                <a href="#" class="menu-item" data-page="hr-staff">
-                    <span class="menu-icon">🛡️</span> HR & Role Access
-                </a>
-            </nav>
-
-            <div class="sidebar-footer">
-                <button id="btnLogout" class="btn-logout">
-                    <span class="menu-icon">🚪</span> Toka Mfumoni
-                </button>
-            </div>
-        </aside>
-
-        <!-- ==========================================
-             2. SEHEMU KUU YA MAUDHUI (MAIN CONTENT AREA)
-             ========================================== -->
-        <main class="main-content">
-
-            <!-- SEHEMU YA JUU (TOP NAVBAR) -->
-            <header class="top-navbar">
-                <div class="page-title" style="display: flex; align-items: center; gap: 12px;">
-                    <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Fungua Menyu">☰</button>
-                    <div>
-                        <h1 id="current-view-title">Admin Dashboard</h1>
-                        <p id="current-view-date">Inapakia tarehe...</p>
+            const body = document.getElementById("pageBody");
+            body.innerHTML = `
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="card-details">
+                            <span class="card-title">Mauzo ya Jumla</span>
+                            <h2 class="card-value" id="dashTodaySales">TSH 0</h2>
+                            <span class="card-trend up">▲ MySQL Live</span>
+                        </div>
+                        <div class="card-icon bg-teal-light">💰</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="card-details">
+                            <span class="card-title">Faida Halisi (Net)</span>
+                            <h2 class="card-value" id="dashTodayProfit">TSH 0</h2>
+                            <span class="card-trend up">▲ Faida</span>
+                        </div>
+                        <div class="card-icon bg-blue-light">📈</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="card-details">
+                            <span class="card-title">Aina za ${cfg.itemNoun}</span>
+                            <h2 class="card-value" id="dashTotalProducts">0</h2>
+                            <span class="card-trend warning" id="dashLowStockTag">⚠️ 0 Zimepungua</span>
+                        </div>
+                        <div class="card-icon bg-orange-light">${cfg.icon}</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="card-details">
+                            <span class="card-title">Funga Duka & Ripoti</span>
+                            <button onclick="closeShopReport()" style="margin-top:6px; background:#0d9488; color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; font-weight:700; font-size:0.82rem;">
+                                📧 Tuma Ripoti Email
+                            </button>
+                        </div>
+                        <div class="card-icon bg-purple-light">🛡️</div>
                     </div>
                 </div>
-        
-                <div class="user-profile-section">
-        
-                    <!-- KENGELE YA TAARIFA (LIVE NOTIFICATIONS) -->
-                    <div class="notification-dropdown-wrapper">
-                        <button id="btnNotification" class="btn-notification">
-                            🔔
-                            <span class="notification-badge" id="notifBadgeCount" style="display: none;">0</span>
-                        </button>
-                        <div class="notification-dropdown" id="notificationDropdown">
-                            <div class="dropdown-header">Taarifa za Mfumo (Live)</div>
-                            <div class="dropdown-body" id="notifDropdownBody">
-                                <div class="notification-item">
-                                    <p class="notif-text" style="color: #64748b;">Inakagua hali ya stoki...</p>
-                                </div>
-                            </div>
+
+                <div id="expiryAlertBox" style="display:none; background:#fef2f2; border-left:4px solid #ef4444; padding:1rem; border-radius:8px; margin-bottom:1.5rem; color:#991b1b;"></div>
+
+                <div class="dashboard-data-grid">
+                    <div class="data-card">
+                        <div class="card-header"><h3>Miamala ya Hivi Karibuni (Saa za EAT)</h3></div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID Risiti</th>
+                                        <th>Tarehe & Muda (EAT)</th>
+                                        <th>Jumla Kuu</th>
+                                        <th>Hali</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashRecentTable">
+                                    <tr><td colspan="4" style="text-align:center; color:#64748b;">Inapakia miamala...</td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
-                
-                    <!-- MAELEZO YA MTUMIAJI (DYNAMIC USER DETAILS) -->
-                    <div class="user-info">
-                        <span class="user-name" id="navbarUserName">Mtumiaji</span>
-                        <span class="user-role" id="navbarUserRole">Staff</span>
-                    </div>
-        
-                    <div class="user-avatar" style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; border: 2px solid #0d9488; display: flex; justify-content: center; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                        <img src="assets/images/istockphoto-2243953002-1024x1024.jpg" alt="Profile" style="width: 100%; height: 100%; object-fit: cover;">
-                    </div>
-        
-                </div>
-            </header>
-        
-            <!-- SEHEMU INAYOBADILIKA (DYNAMIC VIEW CONTAINER) -->
-            <section id="dynamic-content-view" class="view-container">
-                <div id="dynamic-view-container">
-                    <p style="text-align: center; color: #64748b; padding: 2rem;">Inapakia mfumo mkuu wa grafu na takwimu kutoka database...</p>
-                </div>
-            </section>
-        
-        </main>
 
-    </div>
+                    <div class="data-card">
+                        <div class="card-header"><h3>🔥 ${cfg.itemNoun} Zinazoongoza (Top Moving)</h3></div>
+                        <div id="dashTopProductsList" style="padding: 0.5rem 0;">
+                            <p style="color:#64748b;">Inapakia takwimu...</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            loadDashboardData();
+        });
+
+        async function loadDashboardData() {
+            try {
+                const [analytics, products] = await Promise.all([
+                    API.get("/sales/analytics"),
+                    API.get("/products")
+                ]);
+
+                document.getElementById("dashTodaySales").innerText = `TSH ${analytics.metrics.today_sales.toLocaleString()}`;
+                document.getElementById("dashTodayProfit").innerText = `TSH ${analytics.metrics.today_profit.toLocaleString()}`;
+                document.getElementById("dashTotalProducts").innerText = analytics.metrics.total_products;
+                document.getElementById("dashLowStockTag").innerText = `⚠️ ${analytics.metrics.low_stock_alerts} Zimepungua`;
+
+                // Miamala ya hivi karibuni
+                const tbody = document.getElementById("dashRecentTable");
+                if (!analytics.recent_transactions || analytics.recent_transactions.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b;">Bado hakuna mauzo.</td></tr>`;
+                } else {
+                    tbody.innerHTML = analytics.recent_transactions.map(s => `
+                        <tr>
+                            <td><strong>#SB-${s.id}</strong></td>
+                            <td>${formatEATDate(s.sale_date)}</td>
+                            <td><strong>TSH ${s.final_amount.toLocaleString()}</strong></td>
+                            <td><span class="status-badge success">Imelipwa</span></td>
+                        </tr>
+                    `).join("");
+                }
+
+                // Top Moving Products (SASA INAFANYA KAZI!)
+                const topBox = document.getElementById("dashTopProductsList");
+                if (!analytics.top_products || analytics.top_products.length === 0) {
+                    topBox.innerHTML = `<p style="color:#64748b; padding:0.5rem;">Fanya mauzo kwenye POS kuona bidhaa zinazoongoza.</p>`;
+                } else {
+                    topBox.innerHTML = analytics.top_products.map((p, idx) => `
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:0.65rem 0.5rem; border-bottom:1px dashed #e2e8f0;">
+                            <div>
+                                <strong>${idx + 1}. ${p.name}</strong>
+                                <div style="font-size:0.8rem; color:#64748b;">Imeuzwa idadi: <strong>${p.total_qty}</strong></div>
+                            </div>
+                            <span style="font-weight:700; color:#0d9488;">TSH ${p.total_revenue.toLocaleString()}</span>
+                        </div>
+                    `).join("");
+                }
+
+                // Kagua Dawa/Bidhaa zinazokaribia ku-expire (ndani ya siku 60)
+                const today = new Date();
+                const nearExpiry = products.filter(p => {
+                    if (!p.expiry_date) return false;
+                    const exp = new Date(p.expiry_date);
+                    const diffDays = (exp - today) / (1000 * 60 * 60 * 24);
+                    return diffDays <= 60;
+                });
+
+                if (nearExpiry.length > 0) {
+                    const alertBox = document.getElementById("expiryAlertBox");
+                    alertBox.style.display = "block";
+                    alertBox.innerHTML = `<strong>⏰ TAHADHARI YA EXPIRY DATE:</strong> Kuna dawa/bidhaa <strong>${nearExpiry.length}</strong> zimeisha au zinakaribia kuisha muda wa matumizi: ` +
+                        nearExpiry.map(item => `<u>${item.name} (${item.expiry_date})</u>`).join(", ");
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function closeShopReport() {
+            const username = localStorage.getItem("smartbiz_username") || "INOCENTCOSTANTINO8";
+            if (!confirm("Je, unataka kufunga duka na kutuma ripoti kwenye email yako sasa?")) return;
+            try {
+                const res = await API.post(`/sales/close-shop?username=${encodeURIComponent(username)}`, {});
+                alert("🎉 " + res.message);
+            } catch (err) {
+                alert("❌ Hitilafu: " + err.message);
+            }
+        }
+    </script>
 </body>
 </html>
