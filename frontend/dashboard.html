@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmartBiz Pro - Dashboard</title>
+    <title>SmartBiz Pro - Dashboard & Analytics</title>
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/dashboard.css">
+    <script src="js/chart.js"></script>
     <script src="js/api.js"></script>
     <script src="js/layout.js"></script>
 </head>
@@ -13,9 +14,13 @@
     <div class="dashboard-wrapper" id="appWrapper"></div>
 
     <script>
+        let salesTrendChart = null;
+        let financeDonutChart = null;
+
         document.addEventListener("DOMContentLoaded", async () => {
             const cfg = getCurrentSectorConfig();
-            initMultiPageLayout("dashboard", `Dashboard Kuu (${cfg.badge})`, null);
+            const bizName = localStorage.getItem("smartbiz_business_name") || "SmartBiz Pro";
+            initMultiPageLayout("dashboard", `${bizName} (${cfg.badge})`, null);
 
             const body = document.getElementById("pageBody");
             body.innerHTML = `
@@ -24,7 +29,7 @@
                         <div class="card-details">
                             <span class="card-title">Mauzo ya Jumla</span>
                             <h2 class="card-value" id="dashTodaySales">TSH 0</h2>
-                            <span class="card-trend up">▲ MySQL Live</span>
+                            <span class="card-trend up">▲ MySQL Cloud Live</span>
                         </div>
                         <div class="card-icon bg-teal-light">💰</div>
                     </div>
@@ -32,7 +37,7 @@
                         <div class="card-details">
                             <span class="card-title">Faida Halisi (Net)</span>
                             <h2 class="card-value" id="dashTodayProfit">TSH 0</h2>
-                            <span class="card-trend up">▲ Faida</span>
+                            <span class="card-trend up">▲ Baada ya Matumizi</span>
                         </div>
                         <div class="card-icon bg-blue-light">📈</div>
                     </div>
@@ -57,6 +62,23 @@
 
                 <div id="expiryAlertBox" style="display:none; background:#fef2f2; border-left:4px solid #ef4444; padding:1rem; border-radius:8px; margin-bottom:1.5rem; color:#991b1b;"></div>
 
+                <!-- SEHEMU YA GRAFU MBILI (CHARTS) -->
+                <div class="dashboard-data-grid" style="margin-bottom: 1.5rem;">
+                    <div class="data-card">
+                        <div class="card-header"><h3>📊 Mwenendo wa Mauzo ya Hivi Karibuni (TSH)</h3></div>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="salesBarCanvas"></canvas>
+                        </div>
+                    </div>
+                    <div class="data-card">
+                        <div class="card-header"><h3>🍩 Uwiano wa Mauzo, Matumizi & Faida</h3></div>
+                        <div style="height: 250px; position: relative; display: flex; justify-content: center;">
+                            <canvas id="financeDonutCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- JEDWALI LA MIAMALA & TOP MOVING PRODUCTS -->
                 <div class="dashboard-data-grid">
                     <div class="data-card">
                         <div class="card-header"><h3>Miamala ya Hivi Karibuni (Saa za EAT)</h3></div>
@@ -88,20 +110,72 @@
 
             loadDashboardData();
         });
-
         async function loadDashboardData() {
             try {
-                const [analytics, products] = await Promise.all([
+                const [analytics, products, expenses] = await Promise.all([
                     API.get("/sales/analytics"),
-                    API.get("/products")
+                    API.get("/products"),
+                    API.get("/expenses").catch(() => [])
                 ]);
 
-                document.getElementById("dashTodaySales").innerText = `TSH ${analytics.metrics.today_sales.toLocaleString()}`;
-                document.getElementById("dashTodayProfit").innerText = `TSH ${analytics.metrics.today_profit.toLocaleString()}`;
+                const totalSales = analytics.metrics.today_sales || 0;
+                const netProfit = analytics.metrics.today_profit || 0;
+                const totalExp = expenses.reduce((sum, item) => sum + (item.amount || 0), 0);
+
+                document.getElementById("dashTodaySales").innerText = `TSH ${totalSales.toLocaleString()}`;
+                document.getElementById("dashTodayProfit").innerText = `TSH ${netProfit.toLocaleString()}`;
                 document.getElementById("dashTotalProducts").innerText = analytics.metrics.total_products;
                 document.getElementById("dashLowStockTag").innerText = `⚠️ ${analytics.metrics.low_stock_alerts} Zimepungua`;
 
-                // Miamala ya hivi karibuni
+                // 1. CHORA BAR CHART YA MAUZO
+                const recent = (analytics.recent_transactions || []).slice().reverse();
+                const barLabels = recent.length ? recent.map(r => `#SB-${r.id}`) : ["Hakuna Mauzo"];
+                const barValues = recent.length ? recent.map(r => r.final_amount) :;
+
+                const barCtx = document.getElementById("salesBarCanvas");
+                if (barCtx && typeof Chart !== "undefined") {
+                    if (salesTrendChart) salesTrendChart.destroy();
+                    salesTrendChart = new Chart(barCtx, {
+                        type: "bar",
+                        data: {
+                            labels: barLabels,
+                            datasets: [{
+                                label: "Mauzo (TSH)",
+                                data: barValues,
+                                backgroundColor: "#0d9488",
+                                borderRadius: 6
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } }
+                        }
+                    });
+                }
+
+                // 2. CHORA DOUGHNUT CHART YA FEDHA
+                const donutCtx = document.getElementById("financeDonutCanvas");
+                if (donutCtx && typeof Chart !== "undefined") {
+                    if (financeDonutChart) financeDonutChart.destroy();
+                    financeDonutChart = new Chart(donutCtx, {
+                        type: "doughnut",
+                        data: {
+                            labels: ["Faida Halisi", "Matumizi", "Mtaji/Mengine"],
+                            datasets: [{
+                                data: [netProfit, totalExp, Math.max(0, totalSales - netProfit - totalExp)],
+                                backgroundColor: ["#0d9488", "#ef4444", "#0284c7"],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false
+                        }
+                    });
+                }
+
+                // 3. JAZA JEDWALI LA MIAMALA
                 const tbody = document.getElementById("dashRecentTable");
                 if (!analytics.recent_transactions || analytics.recent_transactions.length === 0) {
                     tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b;">Bado hakuna mauzo.</td></tr>`;
@@ -116,7 +190,7 @@
                     `).join("");
                 }
 
-                // Top Moving Products (SASA INAFANYA KAZI!)
+                // 4. JAZA TOP MOVING PRODUCTS
                 const topBox = document.getElementById("dashTopProductsList");
                 if (!analytics.top_products || analytics.top_products.length === 0) {
                     topBox.innerHTML = `<p style="color:#64748b; padding:0.5rem;">Fanya mauzo kwenye POS kuona bidhaa zinazoongoza.</p>`;
@@ -132,12 +206,11 @@
                     `).join("");
                 }
 
-                // Kagua Dawa/Bidhaa zinazokaribia ku-expire (ndani ya siku 60)
+                // 5. TAHADHARI YA EXPIRY DATE (PHARMACY / FOOD)
                 const today = new Date();
                 const nearExpiry = products.filter(p => {
                     if (!p.expiry_date) return false;
-                    const exp = new Date(p.expiry_date);
-                    const diffDays = (exp - today) / (1000 * 60 * 60 * 24);
+                    const diffDays = (new Date(p.expiry_date) - today) / (1000 * 60 * 60 * 24);
                     return diffDays <= 60;
                 });
 
