@@ -146,9 +146,8 @@
                     return;
                 }
                 tbody.innerHTML = items.map(p => {
-                    const imgHtml = p.image_url
-                        ? `<img src="${p.image_url}" style="width:38px; height:38px; object-fit:cover; border-radius:6px;">`
-                        : `<span style="font-size:1.4rem;">📦</span>`;
+                const imgHtml = `<div style="width:42px;">${getProductVisualHtml(p, 38)}</div>`;
+
                     const isLow = p.stock_quantity <= (p.low_stock_threshold || 10);
                     return `
                         <tr>
