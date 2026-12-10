@@ -218,3 +218,26 @@ function formatEATDate(rawStr) {
         hour12: false
     });
 }
+function getProductVisualHtml(prod, heightPx = 90) {
+    if (prod.image_url && prod.image_url.trim().startsWith("http")) {
+        return `<img src="${prod.image_url}" onerror="this.onerror=null; this.src='assets/images/login-bg.jpg';" style="width:100%; height:${heightPx}px; object-fit:cover; border-radius:6px;">`;
+    }
+    const cfg = getCurrentSectorConfig();
+    const colors = [
+        "linear-gradient(135deg, #0d9488, #0f766e)",
+        "linear-gradient(135deg, #0284c7, #0369a1)",
+        "linear-gradient(135deg, #7c3aed, #5b21b6)",
+        "linear-gradient(135deg, #d97706, #b45309)",
+        "linear-gradient(135deg, #059669, #047857)"
+    ];
+    const bg = colors[(prod.id || prod.name.length) % colors.length];
+    const initials = (prod.name || "SB").substring(0, 2).toUpperCase();
+
+    return `
+        <div style="width:100%; height:${heightPx}px; background:${bg}; border-radius:6px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-weight:800; letter-spacing:1px; position:relative; overflow:hidden;">
+            <span style="font-size:${heightPx > 50 ? '1.35rem' : '0.85rem'};">${initials}</span>
+            ${heightPx > 50 ? `<span style="font-size:0.68rem; opacity:0.85; font-weight:600; margin-top:2px;">${cfg.icon} ${prod.sku || ''}</span>` : ''}
+        </div>
+    `;
+}
+
