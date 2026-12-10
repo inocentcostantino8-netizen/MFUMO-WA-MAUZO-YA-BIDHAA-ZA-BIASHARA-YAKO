@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz Pro - Matumizi</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+</head>
+<body>
+    <div class="dashboard-wrapper" id="appWrapper"></div>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            initMultiPageLayout("expenses", "Matumizi ya Uendeshaji", "Rekodi gharama zote za duka kwenye MySQL");
+            document.getElementById("pageBody").innerHTML = `
+                <div class="dashboard-data-grid" style="grid-template-columns: 2fr 1fr;">
+                    <div class="data-card">
+                        <div class="card-header"><h3>Orodha ya Matumizi</h3></div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead><tr><th>Kundi</th><th>Maelezo</th><th>Kiasi</th><th>Tarehe</th><th>Futa</th></tr></thead>
+                                <tbody id="expBody"><tr><td colspan="5">Inapakia...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="data-card">
+                        <div class="card-header"><h3>+ Rekodi Matumizi</h3></div>
+                        <form onsubmit="addExpense(event)" style="display:flex; flex-direction:column; gap:0.8rem;">
+                            <select id="expCat" style="padding:8px;"><option>Umeme & Maji</option><option>Kodi ya Pango</option><option>Usafiri & Mzigo</option><option>Mishahara</option><option>Mengineyo</option></select>
+                            <input type="number" id="expAmt" required min="100" placeholder="Kiasi (TSH)" style="padding:8px;">
+                            <input type="text" id="expDesc" required placeholder="Maelezo mafupi" style="padding:8px;">
+                            <button type="submit" class="btn-checkout-pay" style="padding:0.7rem;">💾 Hifadhi Matumizi</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+            loadExpenses();
+        });
+        async function loadExpenses() {
+            const list = await API.get("/expenses");
+            document.getElementById("expBody").innerHTML = list.length ? list.map(x => `
+                <tr>
+                    <td><strong>${x.category}</strong></td><td>${x.description}</td>
+                    <td style="color:#ef4444; font-weight:700;">TSH ${x.amount.toLocaleString()}</td>
+                    <td>${formatEATDate(x.created_at)}</td>
+                    <td><button onclick="delExp(${x.id})" style="background:#ef4444; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Futa</button></td>
+                </tr>
+            `).join("") : `<tr><td colspan="5" style="text-align:center;">Hakuna matumizi yaliyorekodiwa.</td></tr>`;
+        }
+        async function addExpense(e) {
+            e.preventDefault();
+            await API.post("/expenses", {
+                category: document.getElementById("expCat").value,
+                amount: parseFloat(document.getElementById("expAmt").value),
+                description: document.getElementById("expDesc").value.trim(),
+                recorded_by: localStorage.getItem("smartbiz_username") || "Admin"
+            });
+            e.target.reset();
+            loadExpenses();
+        }
+        async function delExp(id) { if(confirm("Futa rekodi hii?")) { await API.delete(`/expenses/${id}`); loadExpenses(); } }
+    </script>
+</body>
+</html>
