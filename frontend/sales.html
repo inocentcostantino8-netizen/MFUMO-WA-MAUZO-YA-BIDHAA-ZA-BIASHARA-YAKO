@@ -3,28 +3,102 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmartBiz Pro - Sales & Invoices</title>
+    <title>SmartBiz Pro - Sales & Risiti</title>
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/dashboard.css">
     <script src="js/api.js"></script>
     <script src="js/layout.js"></script>
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #printableReceiptArea, #printableReceiptArea * { visibility: visible; }
+            #printableReceiptArea { position: fixed; left: 0; top: 0; width: 100%; max-width: 380px; }
+            .no-print { display: none !important; }
+        }
+        .receipt-backdrop {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85);
+            z-index: 9999; justify-content: center; align-items: center; padding: 1rem; overflow-y: auto;
+        }
+        .receipt-backdrop.active { display: flex; }
+        .receipt-card { background: #fff; color: #0f172a; width: 100%; max-width: 430px; border-radius: 12px; padding: 1.5rem; }
+    </style>
 </head>
 <body>
     <div class="dashboard-wrapper" id="appWrapper"></div>
+
+    <!-- MODAL YA RISITI KWENYE SALES & INVOICES -->
+    <div class="receipt-backdrop" id="receiptModal">
+        <div class="receipt-card" id="printableReceiptArea">
+            <div style="text-align: center; border-bottom: 2px dashed #0d9488; padding-bottom: 12px; margin-bottom: 12px;">
+                <div id="rcpSectorBadge" style="display:inline-block; background:#ccfbf1; color:#0f766e; font-size:0.72rem; font-weight:800; padding:3px 10px; border-radius:99px; margin-bottom:4px;"></div>
+                <h2 id="rcpBizName" style="margin: 0; font-size: 1.35rem; color: #0f172a;">SmartBiz Pro</h2>
+                <p id="rcpMetaInfo" style="font-size: 0.78rem; color: #64748b; margin-top: 4px;"></p>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:10px; background:#f8fafc; padding:8px; border-radius:6px;">
+                <span>Risiti Na: <strong id="rcpId">#SB-00</strong></span>
+                <span>Hali: <strong style="color:#0d9488;">Imelipwa</strong></span>
+            </div>
+
+            <table style="width:100%; border-collapse:collapse; font-size:0.84rem; margin-bottom:12px;">
+                <thead>
+                    <tr style="border-bottom:1px solid #cbd5e1; text-align:left; color:#475569;">
+                        <th style="padding:5px 0;">Bidhaa & Maelezo</th>
+                        <th style="text-align:center;">Idadi</th>
+                        <th style="text-align:right;">Jumla</th>
+                    </tr>
+                </thead>
+                <tbody id="rcpItemsBody"></tbody>
+            </table>
+
+            <div style="border-top: 1px dashed #cbd5e1; padding-top: 8px; font-size: 0.88rem;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Subtotal:</span><strong id="rcpSub">TSH 0</strong></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px; color:#ef4444;"><span>Punguzo:</span><strong id="rcpDisc">- TSH 0</strong></div>
+                <div style="display:flex; justify-content:space-between; font-size:1.15rem; font-weight:800; color:#0d9488; border-top:2px solid #0f172a; padding-top:6px;">
+                    <span>JUMLA KUU:</span><span id="rcpTotal">TSH 0</span>
+                </div>
+            </div>
+
+            <div id="rcpSectorFooterNote" style="margin-top:12px; padding:8px; background:#fffbeb; border-left:3px solid #f59e0b; font-size:0.76rem; color:#92400e; border-radius:4px;"></div>
+
+            <div class="no-print" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
+                <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">📲 Tuma Risiti WhatsApp (Weka Namba ya Mteja):</label>
+                <div style="display:flex; gap:6px; margin-bottom:10px;">
+                    <input type="text" id="rcpCustomerPhone" placeholder="Mfano: 0755123456" style="flex:1; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem;">
+                    <button type="button" onclick="sendReceiptWhatsApp()" style="background:#16a34a; color:#fff; border:none; padding:0 12px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.82rem;">WhatsApp</button>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+                    <button type="button" onclick="window.print()" style="background:#0284c7; color:#fff; border:none; padding:9px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.85rem;">🖨️ Chapisha / PDF</button>
+                    <button type="button" onclick="document.getElementById('receiptModal').classList.remove('active')" style="background:#334155; color:#fff; border:none; padding:9px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.85rem;">✕ Funga</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <script>
+        let currentOpenedReceipt = null;
+
         document.addEventListener("DOMContentLoaded", async () => {
-            initMultiPageLayout("sales", "Sales & Risiti za Mauzo", "Historia kamili ya miamala yote (Saa za EAT)");
+            initMultiPageLayout("sales", "Sales & Risiti za Mauzo", "Bonyeza Risiti yoyote kuichapisha au kuituma WhatsApp");
             document.getElementById("pageBody").innerHTML = `
                 <div class="data-card">
                     <div class="card-header"><h3>Orodha ya Risiti za Mauzo</h3></div>
                     <div class="table-responsive">
                         <table class="data-table">
-                            <thead><tr><th>ID Risiti</th><th>Tarehe & Muda (EAT)</th><th>Punguzo</th><th>Kiasi Kilicholipwa</th><th>Hali</th></tr></thead>
-                            <tbody id="salesBody"><tr><td colspan="5" style="text-align:center;">Inapakia...</td></tr></tbody>
+                            <thead>
+                                <tr>
+                                    <th>ID Risiti</th>
+                                    <th>Tarehe & Muda (EAT)</th>
+                                    <th>Punguzo</th>
+                                    <th>Kiasi Kilicholipwa</th>
+                                    <th>Risiti (Print / WhatsApp)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salesBody"><tr><td colspan="5" style="text-align:center;">Inapakia risiti...</td></tr></tbody>
                         </table>
                     </div>
                 </div>
             `;
+
             try {
                 const res = await API.get("/sales/analytics");
                 const rows = res.recent_transactions || [];
@@ -34,13 +108,81 @@
                         <td>${formatEATDate(s.sale_date)}</td>
                         <td>TSH ${(s.discount || 0).toLocaleString()}</td>
                         <td><strong style="color:#0d9488;">TSH ${s.final_amount.toLocaleString()}</strong></td>
-                        <td><span class="status-badge success">Imekamilika</span></td>
+                        <td>
+                            <button onclick="viewSaleReceipt(${s.id})" style="background:#0d9488; color:#fff; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; font-size:0.78rem; font-weight:700;">
+                                🧾 Fungua Risiti
+                            </button>
+                        </td>
                     </tr>
                 `).join("") : `<tr><td colspan="5" style="text-align:center;">Hakuna mauzo bado.</td></tr>`;
             } catch (e) {
                 document.getElementById("salesBody").innerHTML = `<tr><td colspan="5" style="color:#ef4444;">${e.message}</td></tr>`;
             }
         });
+
+        async function viewSaleReceipt(saleId) {
+            try {
+                const data = await API.get(`/sales/${saleId}`);
+                currentOpenedReceipt = data;
+
+                const bType = localStorage.getItem("smartbiz_business_type") || "Retail & Grocery";
+                const bizName = localStorage.getItem("smartbiz_business_name") || "SmartBiz Pro";
+                const cfg = getCurrentSectorConfig();
+
+                document.getElementById("rcpSectorBadge").innerText = `${cfg.icon} SEKTA: ${bType.toUpperCase()}`;
+                document.getElementById("rcpBizName").innerText = bizName;
+                document.getElementById("rcpMetaInfo").innerText = `Tarehe: ${formatEATDate(data.sale_date)} (EAT)`;
+                document.getElementById("rcpId").innerText = `#SB-${data.sale_id}`;
+                document.getElementById("rcpSub").innerText = `TSH ${data.subtotal.toLocaleString()}`;
+                document.getElementById("rcpDisc").innerText = `- TSH ${data.discount.toLocaleString()}`;
+                document.getElementById("rcpTotal").innerText = `TSH ${data.total.toLocaleString()}`;
+
+                document.getElementById("rcpItemsBody").innerHTML = data.items.map(item => {
+                    let specLine = `<span style="font-size:0.72rem; color:#64748b;">SKU: ${item.sku}</span>`;
+                    if (bType === "Pharmacy") {
+                        specLine = `<span style="font-size:0.72rem; color:#0f766e;">Batch: ${item.batch || 'N/A'} | Exp: ${item.expiry || 'N/A'}</span>`;
+                    } else if (bType === "Hardware" || bType === "Electronics") {
+                        specLine = `<span style="font-size:0.72rem; color:#0284c7;">Serial/Batch: ${item.batch || item.sku}</span>`;
+                    }
+                    return `
+                        <tr style="border-bottom: 1px dashed #e2e8f0;">
+                            <td style="padding: 6px 0;"><strong>${item.name}</strong><br>${specLine}</td>
+                            <td style="text-align: center;">${item.quantity}</td>
+                            <td style="text-align: right; font-weight: 600;">TSH ${(item.price * item.quantity).toLocaleString()}</td>
+                        </tr>
+                    `;
+                }).join("");
+
+                const noteEl = document.getElementById("rcpSectorFooterNote");
+                if (bType === "Pharmacy") {
+                    noteEl.innerHTML = "💊 <strong>Tahadhari ya Dawa:</strong> Tumia dawa kwa kufuata maelekezo ya daktari/mfamasia.";
+                } else if (bType === "Hardware" || bType === "Electronics") {
+                    noteEl.innerHTML = "🛠️ <strong>Dhamana (Warranty):</strong> Tunza risiti hii yenye Serial/Batch No. kwa uhakiki.";
+                } else {
+                    noteEl.innerHTML = "🛒 <strong>Asante kwa Biashara!</strong> Karibu tena!";
+                }
+
+                document.getElementById("receiptModal").classList.add("active");
+            } catch (err) {
+                alert("❌ Imeshindikana kufungua risiti: " + err.message);
+            }
+        }
+
+        function sendReceiptWhatsApp() {
+            if (!currentOpenedReceipt) return;
+            let rawPhone = document.getElementById("rcpCustomerPhone").value.trim().replace(/\s+/g, "");
+            if (!rawPhone) { alert("Ingiza namba ya WhatsApp ya mteja!"); return; }
+            if (rawPhone.startsWith("0")) rawPhone = "255" + rawPhone.slice(1);
+            if (rawPhone.startsWith("+")) rawPhone = rawPhone.slice(1);
+
+            const bizName = localStorage.getItem("smartbiz_business_name") || "SmartBiz Pro";
+            const bType = localStorage.getItem("smartbiz_business_type") || "Retail";
+            const itemsText = currentOpenedReceipt.items.map(i => `• ${i.name} x${i.quantity} = TSH ${(i.price * i.quantity).toLocaleString()}`).join("\n");
+
+            const msg = `*${bizName.toUpperCase()} (${bType})*\nRisiti Na: *#SB-${currentOpenedReceipt.sale_id}*\n------------------------\n${itemsText}\n------------------------\n*JUMLA KUU: TSH ${currentOpenedReceipt.total.toLocaleString()}*\n\nAsante kwa kuhudumiwa nasi!`;
+            const waBase = "".concat("https://wa.", "me/");
+            window.open(`${waBase}${rawPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+        }
     </script>
 </body>
 </html>
