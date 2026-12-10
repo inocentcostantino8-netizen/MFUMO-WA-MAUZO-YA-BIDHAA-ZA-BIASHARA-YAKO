@@ -159,3 +159,78 @@
                             </td>
                             <td>TSH ${p.selling_price.toLocaleString()}</td>
                             <td>TSH ${(p.wholesale_price || p.selling_price).toLocaleString()}</td>
+                                                        <td><span class="status-badge ${isLow ? 'pending' : 'success'}">${p.stock_quantity}</span></td>
+                            <td style="font-size:0.8rem;">${p.expiry_date || '-'}</td>
+                            <td style="display:flex; gap:4px; flex-wrap:wrap;">
+                                <button onclick="addStockPrompt(${p.id}, '${p.name.replace(/'/g, "\\'")}')" style="background:#0d9488; color:#fff; border:none; padding:4px 7px; border-radius:4px; cursor:pointer; font-size:0.75rem;">+Stoki</button>
+                                <button onclick="editProdPrompt(${p.id}, '${p.name.replace(/'/g, "\\'")}', '${p.sku}', ${p.buying_price}, ${p.selling_price}, ${p.wholesale_price || p.selling_price}, ${p.stock_quantity}, '${p.expiry_date || ''}', '${p.batch_number || ''}')" style="background:#0284c7; color:#fff; border:none; padding:4px 7px; border-radius:4px; cursor:pointer; font-size:0.75rem;">Edit</button>
+                                <button onclick="deleteProd(${p.id}, '${p.name.replace(/'/g, "\\'")}')" style="background:#ef4444; color:#fff; border:none; padding:4px 7px; border-radius:4px; cursor:pointer; font-size:0.75rem;">Futa</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#ef4444;">Hitilafu ya kupakia!</td></tr>`;
+            }
+        }
+
+        async function saveNewProduct(e) {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById("pName").value.trim(),
+                sku: document.getElementById("pSku").value.trim(),
+                batch_number: document.getElementById("pBatch").value.trim(),
+                buying_price: parseFloat(document.getElementById("pBuy").value),
+                selling_price: parseFloat(document.getElementById("pSell").value),
+                wholesale_price: parseFloat(document.getElementById("pWholesale").value) || 0,
+                stock_quantity: parseInt(document.getElementById("pStock").value),
+                image_url: document.getElementById("pImageUrl").value.trim(),
+                expiry_date: document.getElementById("pExpiry").value || null
+            };
+            try {
+                const res = await API.post("/products", payload);
+                alert("🎉 " + res.message);
+                document.getElementById("newProdForm").reset();
+                loadInventory();
+            } catch (err) {
+                alert("❌ " + err.message);
+            }
+        }
+
+        async function addStockPrompt(id, name) {
+            const qty = prompt(`Ongeza idadi ya stoki kwa [${name}]:`, "10");
+            if (!qty || isNaN(qty) || parseInt(qty) <= 0) return;
+            await API.patch(`/products/${id}/add-stock`, { quantity_to_add: parseInt(qty) });
+            loadInventory();
+        }
+
+        async function editProdPrompt(id, curName, curSku, curBuy, curSell, curWhole, curStock, curExp, curBatch) {
+            const name = prompt("Hariri Jina:", curName);
+            if (!name) return;
+            const selling_price = parseFloat(prompt("Bei ya Rejareja (TSH):", curSell));
+            const wholesale_price = parseFloat(prompt("Bei ya Jumla (TSH):", curWhole));
+            const stock_quantity = parseInt(prompt("Idadi ya Stoki:", curStock));
+            if (isNaN(selling_price) || isNaN(stock_quantity)) return;
+
+            await API.put(`/products/${id}`, {
+                name: name.trim(),
+                sku: curSku,
+                buying_price: curBuy,
+                selling_price,
+                wholesale_price: isNaN(wholesale_price) ? selling_price : wholesale_price,
+                stock_quantity,
+                expiry_date: curExp || null,
+                batch_number: curBatch || ""
+            });
+            loadInventory();
+        }
+
+        async function deleteProd(id, name) {
+            if (!confirm(`Futa [${name}] ghalani?`)) return;
+            await API.delete(`/products/${id}`);
+            loadInventory();
+        }
+    </script>
+</body>
+</html>
+
