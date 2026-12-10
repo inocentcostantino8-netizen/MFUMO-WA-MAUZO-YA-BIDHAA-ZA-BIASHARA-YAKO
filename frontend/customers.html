@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz Pro - Wateja & Madeni</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+</head>
+<body>
+    <div class="dashboard-wrapper" id="appWrapper"></div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            initMultiPageLayout("customers", "Wateja & Usimamizi wa Madeni", "Sajili wateja wa kudumu na fuatilia mikopo yao");
+
+            document.getElementById("pageBody").innerHTML = `
+                <div class="dashboard-data-grid" style="grid-template-columns: 2fr 1fr;">
+                    <div class="data-card">
+                        <div class="card-header"><h3>Orodha ya Wateja</h3></div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Jina la Mteja</th>
+                                        <th>Namba ya Simu</th>
+                                        <th>Barua Pepe</th>
+                                        <th>Deni (TSH)</th>
+                                        <th>Vitendo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="custBody">
+                                    <tr><td colspan="5" style="text-align:center;">Inapakia wateja...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="data-card">
+                        <div class="card-header"><h3>+ Sajili Mteja Mpya</h3></div>
+                        <form id="custForm" onsubmit="saveCustomer(event)" style="display:flex; flex-direction:column; gap:0.8rem;">
+                            <div class="input-group" style="margin:0;">
+                                <label style="font-size:0.8rem;">Jina Kamili</label>
+                                <input type="text" id="cName" required placeholder="Mfano: Neema Mwakasege" style="padding:8px;">
+                            </div>
+                            <div class="input-group" style="margin:0;">
+                                <label style="font-size:0.8rem;">Namba ya Simu</label>
+                                <input type="text" id="cPhone" required placeholder="0755 000 000" style="padding:8px;">
+                            </div>
+                            <div class="input-group" style="margin:0;">
+                                <label style="font-size:0.8rem;">Barua Pepe (Hiari)</label>
+                                <input type="email" id="cEmail" placeholder="neema@gmail.com" style="padding:8px;">
+                            </div>
+                            <div class="input-group" style="margin:0;">
+                                <label style="font-size:0.8rem;">Deni la Awali (TSH)</label>
+                                <input type="number" id="cDebt" value="0" min="0" style="padding:8px;">
+                            </div>
+                            <button type="submit" class="btn-checkout-pay" style="padding:0.75rem;">💾 Hifadhi Mteja</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            loadCustomers();
+        });
+
+        async function loadCustomers() {
+            const tbody = document.getElementById("custBody");
+            try {
+                const list = await API.get("/customers");
+                if (!list || list.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b;">Hakuna mteja aliyesajiliwa bado.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = list.map(c => `
+                    <tr>
+                        <td><strong>${c.name}</strong></td>
+                        <td>${c.phone}</td>
+                        <td>${c.email || '-'}</td>
+                        <td><span class="status-badge ${c.debt_amount > 0 ? 'pending' : 'success'}">TSH ${(c.debt_amount || 0).toLocaleString()}</span></td>
+                        <td style="display:flex; gap:5px; flex-wrap:wrap;">
+                            <button onclick="updateDebt(${c.id}, '${c.name.replace(/'/g, "\\'")}', ${c.debt_amount || 0})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.75rem;">💰 Deni</button>
+                            <button onclick="deleteCustomer(${c.id}, '${c.name.replace(/'/g, "\\'")}')" style="background:#ef4444; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.75rem;">Futa</button>
+                        </td>
+                    </tr>
+                `).join("");
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="5" style="color:#ef4444; text-align:center;">${e.message}</td></tr>`;
+            }
+        }
+
+        async function saveCustomer(e) {
+            e.preventDefault();
+            try {
+                await API.post("/customers", {
+                    name: document.getElementById("cName").value.trim(),
+                    phone: document.getElementById("cPhone").value.trim(),
+                    email: document.getElementById("cEmail").value.trim() || null,
+                    debt_amount: parseFloat(document.getElementById("cDebt").value) || 0
+                });
+                alert("🎉 Mteja amesajiliwa kikamilifu!");
+                e.target.reset();
+                loadCustomers();
+            } catch (err) {
+                alert("❌ " + err.message);
+            }
+        }
+
+        async function updateDebt(id, name, currentDebt) {
+            const val = prompt(`Weka salio jipya la deni kwa [${name}] (TSH):`, currentDebt);
+            if (val === null || isNaN(val) || parseFloat(val) < 0) return;
+            try {
+                await API.patch(`/customers/${id}/debt`, { debt_amount: parseFloat(val) });
+                loadCustomers();
+            } catch (err) {
+                alert("❌ " + err.message);
+            }
+        }
+
+        async function deleteCustomer(id, name) {
+            if (!confirm(`Futa taarifa za mteja [${name}]?`)) return;
+            try {
+                await API.delete(`/customers/${id}`);
+                loadCustomers();
+            } catch (err) {
+                alert("❌ " + err.message);
+            }
+        }
+    </script>
+</body>
+</html>
