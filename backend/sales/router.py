@@ -144,3 +144,36 @@ def close_shop_and_trigger_email_report(username: str, background_tasks: Backgro
     finally:
         cursor.close()
         conn.close()
+@router.get("/{sale_id}")
+def get_single_sale_receipt(sale_id: int, ctx: dict = Depends(get_current_user_context)):
+    """Inavuta undani wa risiti moja pamoja na bidhaa zake zote (kwa Print & WhatsApp)."""
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True, buffered=True)
+    tid = ctx["tenant_id"]
+    try:
+        cursor.execute("SELECT id, discount, final_amount, sale_date FROM sales WHERE id = %s AND COALESCE(tenant_id, 1) = %s;", (sale_id, tid))
+        sale = cursor.fetchone()
+        if not sale:
+            raise HTTPException(status_code=404, detail="Risiti haipatikani!")
+
+        cursor.execute("""
+            SELECT si.quantity, si.price, COALESCE(p.name, 'Bidhaa Iliyofutwa') as name,
+                   COALESCE(p.sku, '-') as sku, COALESCE(p.batch_number, '') as batch, COALESCE(p.expiry_date, '') as expiry
+            FROM sale_items si
+            LEFT JOIN products p ON si.product_id = p.id
+            WHERE si.sale_id = %s;
+        """, (sale_id,))
+        items = cursor.fetchall()
+        subtotal = sum(i["quantity"] * i["price"] for i in items)
+
+        return {
+            "sale_id": sale["id"],
+            "sale_date": str(sale["sale_date"]),
+            "subtotal": subtotal,
+            "discount": sale["discount"] or 0.0,
+            "total": sale["final_amount"],
+            "items": items
+        }
+    finally:
+        cursor.close()
+        conn.close()
