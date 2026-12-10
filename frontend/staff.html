@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBiz Pro - HR & Idhini ya Wafanyakazi</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <script src="js/api.js"></script>
+    <script src="js/layout.js"></script>
+</head>
+<body>
+    <div class="dashboard-wrapper" id="appWrapper"></div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            initMultiPageLayout("staff", "HR, Vyeo & Idhini ya Akaunti", "Idhinisha akaunti mpya za wafanyakazi na panga mamlaka");
+
+            document.getElementById("pageBody").innerHTML = `
+                <div class="dashboard-data-grid" style="grid-template-columns: 2.2fr 1fr;">
+                    <div class="data-card">
+                        <div class="card-header"><h3>Watumiaji & Maombi ya Usajili</h3></div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mtumiaji</th>
+                                        <th>Sekta & Mtindo</th>
+                                        <th>Cheo</th>
+                                        <th>Hali</th>
+                                        <th>Vitendo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staffBody">
+                                    <tr><td colspan="5" style="text-align:center;">Inapakia watumiaji...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="data-card">
+                        <div class="card-header"><h3>+ Sajili Mfanyakazi Moja kwa Moja</h3></div>
+                        <form id="staffForm" onsubmit="createStaff(event)" style="display:flex; flex-direction:column; gap:0.75rem;">
+                            <div class="input-group" style="margin:0;">
+                                <label style="font-size:0.8rem;">Username</label>
+                                <input type="text" id="sUser" required placeholder="Mfano: amina_cashier" style="padding:8px;">
+                            </div>
+                            <div class="input-group" style="margin:0;">
+                                <label style="font-size:0.8rem;">Barua Pepe</label>
+                                <input type="email" id="sEmail" required placeholder="amina@gmail.com" style="padding:8px;">
+                            </div>
+                            <div class="input-group" style="margin:0;">
+                                <label style="font-size:0.8rem;">Cheo (Role)</label>
+                                <select id="sRole" style="padding:8px;">
+                                    <option value="3">Cashier (Uuzaji Tu POS)</option>
+                                    <option value="2">Manager (Stoki & Ripoti)</option>
+                                    <option value="1">Administrator (Mamlaka Kamili)</option>
+                                </select>
+                            </div>
+                            <div class="input-group" style="margin:0;">
+                                <label style="font-size:0.8rem;">Sekta ya Biashara</label>
+                                <select id="sBiz" style="padding:8px;">
+                                    <option value="Pharmacy">💊 Pharmacy (Dawa)</option>
+                                    <option value="Retail & Grocery">🛒 Retail / Grocery</option>
+                                    <option value="Hardware">🛠️ Hardware</option>
+                                    <option value="Electronics">📱 Electronics</option>
+                                    <option value="Others">🏢 Others</option>
+                                </select>
+                            </div>
+                            <div class="input-group" style="margin:0;">
+                                <label style="font-size:0.8rem;">Mtindo (Kategoria)</label>
+                                <select id="sMode" style="padding:8px;">
+                                    <option value="Rejareja">🛍️ Rejareja</option>
+                                    <option value="Jumla">📦 Jumla</option>
+                                    <option value="Jumla & Rejareja">🔄 Zote Mbili</option>
+                                </select>
+                            </div>
+                            <div class="input-group" style="margin:0;">
+                                <label style="font-size:0.8rem;">Nenosiri</label>
+                                <input type="password" id="sPass" required minlength="6" placeholder="••••••" style="padding:8px;">
+                            </div>
+                            <button type="submit" class="btn-checkout-pay" style="padding:0.75rem;">🛡️ Sajili & Idhinisha</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            loadStaff();
+        });
+
+        async function loadStaff() {
+            const tbody = document.getElementById("staffBody");
+            try {
+                const list = await API.get("/auth/staff");
+                tbody.innerHTML = list.map(u => {
+                    const approved = u.is_approved === 1 || u.id === 1;
+                    return `
+                        <tr style="${!approved ? 'background:#fffbeb;' : ''}">
+                            <td>
+                                <strong>${u.username}</strong>
+                                <div style="font-size:0.75rem; color:#64748b;">${u.email}</div>
+                            </td>
+                            <td style="font-size:0.8rem;">
+                                <strong>${u.business_type || 'Retail'}</strong><br>
+                                <span style="color:#0d9488;">${u.sale_mode || 'Rejareja'}</span>
+                            </td>
+                            <td><span class="status-badge info">${u.role_name}</span></td>
+                            <td>
+                                ${approved
+                                    ? '<span class="status-badge success">Active</span>'
+                                    : '<span class="status-badge pending">⏳ Inasubiri Idhini</span>'}
+                            </td>
+                            <td style="display:flex; gap:5px; flex-wrap:wrap;">
+                                ${!approved ? `<button onclick="approveUser(${u.id}, '${u.username}')" style="background:#10b981; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.75rem; font-weight:700;">✅ Kubali</button>` : ''}
+                                <button onclick="changeRole(${u.id}, '${u.username}', '${u.email}', ${u.role_id})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.75rem;">Cheo</button>
+                                ${u.id !== 1 ? `<button onclick="removeUser(${u.id}, '${u.username}')" style="background:#ef4444; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.75rem;">Futa</button>` : ''}
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="5" style="color:#ef4444; text-align:center;">${e.message}</td></tr>`;
+            }
+        }
+
+        async function approveUser(id, name) {
+            if (!confirm(`Idhinisha akaunti ya [${name}] ianze kutumia mfumo?`)) return;
+            await API.patch(`/auth/staff/${id}/approve`, {});
+            alert(`✅ Akaunti ya '${name}' imeidhinishwa!`);
+            loadStaff();
+        }
+
+        async function changeRole(id, username, email, currentRole) {
+            const newRole = prompt(`Weka namba ya cheo kipya kwa [${username}]:\n1 = Administrator\n2 = Manager\n3 = Cashier`, currentRole);
+            if (!newRole || !["1", "2", "3"].includes(newRole.trim())) return;
+            await API.put(`/auth/staff/${id}`, { username, email, role_id: parseInt(newRole) });
+            loadStaff();
+        }
+
+        async function createStaff(e) {
+            e.preventDefault();
+            try {
+                const res = await API.post("/auth/register", {
+                    username: document.getElementById("sUser").value.trim(),
+                    email: document.getElementById("sEmail").value.trim(),
+                    role_id: parseInt(document.getElementById("sRole").value),
+                    business_type: document.getElementById("sBiz").value,
+                    sale_mode: document.getElementById("sMode").value,
+                    password: document.getElementById("sPass").value
+                });
+                alert("🎉 " + res.message);
+                e.target.reset();
+                loadStaff();
+            } catch (err) {
+                alert("❌ " + err.message);
+            }
+        }
+
+        async function removeUser(id, name) {
+            if (!confirm(`Futa kabisa akaunti ya [${name}]?`)) return;
+            await API.delete(`/auth/staff/${id}`);
+            loadStaff();
+        }
+    </script>
+</body>
+</html>
